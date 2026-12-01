@@ -170,6 +170,11 @@ footer button{background:none;border:0;color:var(--brand);cursor:pointer;text-de
 .bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .12s linear}
 .file{display:flex;gap:12px;align-items:center;background:var(--ok-soft);color:var(--ok);padding:12px 14px;border-radius:14px;font-weight:500}
 .file span{flex:1;min-width:0;overflow-wrap:anywhere}
+.cv-note{color:var(--muted);font-size:13px;margin-top:8px}
+.recommendations{margin-top:16px}
+.recommendations h3{margin-bottom:6px}
+.recommendations .sub{color:var(--muted);margin-bottom:14px}
+.match-points{display:flex;gap:6px;flex-wrap:wrap}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row>div:first-child{min-width:0;flex:1}
@@ -325,12 +330,14 @@ function renderChrome(cur){
 }
 
 /* ---------- cards ---------- */
-function jobCard(j,i){
+function jobCard(j,i,recommendation){
  var saved=S.saved.indexOf(j.id)>-1;
+ var match=recommendation&&Array.isArray(recommendation.terms)?recommendation:null;
  return '<article class="card job" style="animation-delay:'+Math.min(i,8)*.05+'s"><div class="job-top"><div class="mark" style="background:hsl('+hue(j.org)+' 42% 36%)">'+esc(j.org.charAt(0))+'</div><div><h3>'+esc(j.title)+'</h3><div class="org">'+esc(j.org)+' <span class="pill '+(j.kind==='gov'?'gov':'pv')+'">'+(j.kind==='gov'?'حكومي':'خاص')+'</span></div></div>'+
   '<button class="icon-btn" type="button" data-act="save" data-id="'+j.id+'" aria-pressed="'+saved+'" aria-label="حفظ الوظيفة">'+IC.heart+'</button></div>'+
   '<div class="meta"><span>'+IC.pin+esc(j.city)+'، '+esc(j.gov)+'</span><span>'+IC.bag+TYPES[j.type]+'</span></div>'+
   '<div class="meta"><b style="color:var(--ink)">'+esc(j.salary||'غير محدد')+'</b></div>'+
+  (match?'<div class="match-points"><span class="pill ok">مهارات مطابقة</span>'+match.terms.map(function(term){return '<span class="pill">'+esc(term)+'</span>'}).join('')+'</div>':'')+
   '<div class="job-bot"><span>'+IC.clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')+' آخر موعد '+fmtDate(j.deadline)+'</span><button class="btn small" type="button" data-act="open" data-id="'+j.id+'">التفاصيل</button></div></article>';
 }
 function shownJobs(){return S.jobs.filter(function(j){return j.published})}
@@ -409,11 +416,13 @@ function viewSeeker(){
  var offers=S.offers.filter(function(o){return o.to==='me'});
  var dir=S.direct.filter(function(d){return d.mine});
  var saved=S.jobs.filter(function(j){return S.saved.indexOf(j.id)>-1});
- var cv=u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>اسحب سيرتك هنا أو اضغط للاختيار</b></div><div class="hint">PDF أو Word حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.doc,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
+ var recommendations=u.cv&&u.cv.recommendations?u.cv.recommendations.map(function(r){return {job:S.jobs.filter(function(j){return j.id===r.jobId&&j.published})[0],terms:r.terms}}).filter(function(r){return !!r.job}):[];
+ var cv=u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>اسحب سيرتك هنا أو اضغط للاختيار</b></div><div class="hint">PDF أو Word بصيغة DOCX حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
  return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.name.charAt(0))+'</div><div><h1 style="font-size:26px">مرحباً '+esc(u.name)+'</h1><p style="color:var(--muted)">'+esc(u.spec)+' · '+esc(u.gov)+' · <span dir="ltr">+968 '+esc(u.phone)+'</span></p></div></div>'+
   '<div class="dash-grid">'+
-  '<div class="card"><h3>'+IC.up+'السيرة الذاتية</h3>'+cv+'</div>'+
+  '<div class="card"><h3>'+IC.up+'السيرة الذاتية</h3>'+cv+'<p class="cv-note">نحلل محتوى الملف داخل متصفحك لاقتراح وظائف مناسبة؛ لا يُرسل الملف إلى خادم من هذه الصفحة.</p></div>'+
   '<div class="card"><h3>'+IC.user+'النشر للجميع</h3>'+sw('pub',!!u.published,'انشر ملفي وسيرتي','يظهر ملفك لكل المؤسسات المسجلة')+sw('hide',!!u.hide,'إخفاء رقم هاتفي','تتواصل المؤسسات معك عبر المنصة فقط')+(u.published&&!u.cv?'<p class="hint" style="color:var(--warn)">ارفع سيرتك ليكتمل ملفك المنشور.</p>':'')+'</div>'+
+  '<div class="card wide recommendations"><h3>'+IC.bag+'وظائف مقترحة من سيرتك الذاتية</h3><p class="sub">'+(u.cv?'اقتراحات أولية حسب الكلمات والمهارات في السيرة؛ راجع متطلبات كل وظيفة قبل التقديم.':'ارفع سيرتك الذاتية لتحصل على اقتراحات أقرب إلى خبراتك.')+'</p>'+(recommendations.length?'<div class="grid">'+recommendations.map(function(r,i){return jobCard(r.job,i,r)}).join('')+'</div>':(u.cv?'<div class="empty">لم نجد تطابقاً مباشراً في الوظائف المنشورة. جرّب تحديث سيرتك أو <a href="#jobs">تصفح جميع الوظائف</a>.</div>':'<div class="empty">ستظهر اقتراحات الوظائف هنا بعد تحليل السيرة الذاتية.</div>'))+'</div>'+
   '<div class="card wide"><h3>'+IC.bag+'طلباتي ('+mine.length+')</h3>'+(mine.length?mine.slice().reverse().map(function(a){var j=S.jobs.filter(function(x){return x.id===a.jobId})[0];return j?'<div class="row"><div><b>'+esc(j.title)+'</b><small>'+esc(j.org)+' · '+esc(j.gov)+'</small>'+flowBar(a.status)+'</div>'+stat(a.status)+'</div>':''}).join(''):'<div class="empty">لم تقدّم على أي وظيفة بعد. <a href="#jobs">تصفح الوظائف</a></div>')+'</div>'+
   '<div class="card"><h3>'+IC.mail+'عروض واردة ('+offers.length+')</h3>'+(offers.length?offers.map(function(o){return '<div class="row"><div><b>'+esc(o.org)+'</b><small>'+esc(o.text)+'</small></div><span class="pill ok">جديد</span></div>'}).join(''):'<div class="empty">فعّل النشر للجميع لتصلك عروض المؤسسات.</div>')+'</div>'+
   '<div class="card"><h3>'+IC.mail+'أرسل سيرتك لشركة</h3><form class="form" data-form="direct"><label class="f" for="dorg">الجهة<input class="inp" id="dorg" name="dorg" list="orglist" placeholder="اختر أو اكتب اسم الشركة" required></label><datalist id="orglist">'+orgs.map(function(o){return '<option value="'+esc(o)+'">'}).join('')+(S.users.employer?'<option value="'+esc(S.users.employer.orgName)+'">':'')+'</datalist><label class="f" for="dmsg">رسالة قصيرة<textarea class="inp" id="dmsg" name="dmsg" placeholder="عرّف بنفسك واذكر ما تبحث عنه"></textarea></label><button class="btn" type="submit">إرسال السيرة</button></form>'+(dir.length?'<div style="margin-top:12px">'+dir.slice().reverse().map(function(d){return '<div class="row"><div><b>'+esc(d.org)+'</b><small>أُرسلت '+fmtDate(d.date)+'</small></div><span class="pill ok">تم الإرسال</span></div>'}).join('')+'</div>':'')+'</div>'+
@@ -499,12 +508,107 @@ function simulateApplicants(jobId){
   if(location.hash==='#employer')route();
  },3500);
 }
-function uploadCv(file){
+var parserPromises={};
+function loadParser(src,name){
+ if(window[name])return Promise.resolve(window[name]);
+ if(!parserPromises[name])parserPromises[name]=new Promise(function(resolve,reject){
+  var script=document.createElement('script');script.src=src;script.async=true;
+  script.onload=function(){if(window[name])resolve(window[name]);else reject(new Error('تعذر تهيئة أداة قراءة الملف'))};
+  script.onerror=function(){reject(new Error('تعذر تحميل أداة قراءة الملف. تحقق من اتصال الإنترنت وحاول مجدداً.'))};
+  document.head.appendChild(script);
+ }).catch(function(error){delete parserPromises[name];throw error});
+ return parserPromises[name];
+}
+async function extractCvText(file){
+ var buffer=await file.arrayBuffer();
+ if(/\.pdf$/i.test(file.name)){
+  var pdfjs=await loadParser('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   try{
+    var doc=await pdfjs.getDocument({data:new Uint8Array(buffer)}).promise,parts=[];
+    for(var pageNo=1;pageNo<=doc.numPages;pageNo++){
+     var page=await doc.getPage(pageNo),content=await page.getTextContent();
+     parts.push(content.items.map(function(item){return item.str||''}).join(' '));
+    }
+    await doc.destroy();
+    return parts.join(' ');
+   }catch(error){
+    console.error('PDF text extraction failed:',error);
+    throw new Error('تعذرت قراءة PDF. تأكد أنه غير محمي ويحتوي نصاً قابلاً للنسخ.');
+  }
+ }
+ var mammoth=await loadParser('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js','mammoth');
+  try{return (await mammoth.extractRawText({arrayBuffer:buffer})).value}
+  catch(error){console.error('DOCX text extraction failed:',error);throw new Error('تعذرت قراءة ملف DOCX. أعد حفظه بصيغة Word الحديثة وحاول مجدداً.')}
+}
+var CV_STOP='من في على الى عن مع هذا هذه التي الذي العمل وظيفة وظائف خبرة سنوات سنة مطلوب المطلوبة المتطلبات لدى يتم و او من له بها كان تم يكون اجادة معرفة مهارات القدرة مستوى جميع احد كما حسب engineering مهندس مهندسه هندسة هندسه هندسي within from with the and for to of in at by an a is are experience years required requirements skills ability knowledge'.split(/\s+/);
+var CV_ALIASES=[
+ ['accounting','accountant','محاسبة','محاسبه','محاسب','محاسبي','حسابات'],
+ ['engineering','engineer','مهندس','مهندسه','هندسة','هندسه','هندسي'],
+ ['network','networks','networking','شبكه','شبكات'],
+ ['programming','developer','software','برمجه','مبرمج','تطوير','مطور','برمجيات'],
+ ['technology','technical','tech','تقنية','تقنيه','تقني','تكنولوجيا','اتصالات'],
+ ['nursing','nurse','تمريض','ممرض','ممرضه'],
+ ['teaching','teacher','education','تعليم','معلم','معلمه','مدرس','تربية','تربيه'],
+ ['mathematics','math','رياضيات','رياضيه'],
+ ['marketing','marketer','تسويق','تسويقي','اعلان','إعلان'],
+ ['sales','seller','مبيعات','بيع','مبيعات'],
+ ['finance','financial','مالي','مالية','ماليه','مصرفي','تمويل'],
+ ['humanresources','hr','الموارد','بشرية','موارد'],
+ ['electrical','electricity','كهرباء','كهربائي'],
+ ['civil','construction','مدني','إنشاءات','انشاءات','بناء'],
+ ['tourism','tourist','hospitality','سياحة','سياحه','سياحي','ضيافة','ضيافه'],
+ ['energy','power','renewable','solar','طاقة','طاقه','متجددة','متجدده'],
+ ['health','healthcare','medical','medicine','صحة','صحه','طبي','طب'],
+ ['retail','commerce','تجارة','تجاره','تجزئة','تجزئه','تجاري'],
+ ['administration','administrator','admin','assistant','إدارة','ادارة','إداري','اداري','مساعد','مكتبي','مكتب'],
+ ['data','analytics','بيانات','تحليل','احصاء','إحصاء']
+];
+var CV_CANON={};
+CV_ALIASES.forEach(function(group){group.forEach(function(term){CV_CANON[term]=group[0]})});
+function normalizeCvText(text){
+ return String(text||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+}
+function cvTokens(text){
+ return (normalizeCvText(text).match(/[a-z0-9+#.]{2,}|[\u0600-\u06FF]{2,}/g)||[]).map(function(term){return CV_CANON[term]||term});
+}
+function recommendJobs(text){
+ var cvTerms={};cvTokens(text).forEach(function(term){if(CV_STOP.indexOf(term)<0)cvTerms[term]=true});
+ return shownJobs().map(function(job){
+  var weights={},labels={};
+  function addTerms(value,weight){
+   (normalizeCvText(value).match(/[a-z0-9+#.]{2,}|[\u0600-\u06FF]{2,}/g)||[]).forEach(function(raw){
+    var term=CV_CANON[raw]||raw;if(CV_STOP.indexOf(term)>=0)return;
+    if(!weights[term]||weights[term]<weight){weights[term]=weight;labels[term]=raw}
+   });
+  }
+  addTerms(job.title,4);addTerms(job.sector,2);addTerms((job.req||[]).join(' '),3);addTerms(job.desc,1);
+  var possible=0,score=0,matched=[];
+  Object.keys(weights).forEach(function(term){possible+=weights[term];if(cvTerms[term]){score+=weights[term];matched.push(labels[term])}});
+  return {jobId:job.id,score:possible?Math.round(score*100/possible):0,weight:score,terms:matched.slice(0,4)};
+ }).filter(function(result){return result.weight>0}).sort(function(a,b){return b.weight-a.weight||b.score-a.score}).slice(0,4).map(function(result){delete result.weight;return result});
+}
+async function uploadCv(file){
  if(!file)return;
  if(file.size>5*1024*1024){toast('حجم الملف أكبر من 5 ميجابايت');return}
- if(!/\.(pdf|docx?)$/i.test(file.name)){toast('الصيغ المقبولة: PDF أو Word');return}
- var bar=$('#bar'),fill=$('#bar i'),p=0;bar.hidden=false;
- var t=setInterval(function(){p+=Math.random()*18+6;if(p>=100){p=100;clearInterval(t);var kb=file.size/1024;U().cv={name:file.name,size:kb>1024?(kb/1024).toFixed(1)+' MB':Math.round(kb)+' KB'};save();toast('تم رفع السيرة الذاتية');route()}fill.style.width=p+'%'},140);
+ if(!/\.pdf$/i.test(file.name)&&!/\.docx$/i.test(file.name)){
+  toast(/\.doc$/i.test(file.name)?'صيغة Word القديمة غير مدعومة؛ احفظ الملف بصيغة DOCX.':'الصيغ المدعومة: PDF أو DOCX');return;
+ }
+ var user=U();if(!user||S.role!=='seeker'){toast('سجّل الدخول كباحث عن عمل أولاً');return}
+ var bar=$('#bar'),fill=$('#bar i');if(bar){bar.hidden=false;if(fill)fill.style.width='35%'}
+ try{
+  var text=await extractCvText(file);
+  if(!text||text.replace(/\s/g,'').length<20)throw new Error('لم نعثر على نص قابل للقراءة. استخدم PDF نصياً غير ممسوح ضوئياً أو ملف DOCX.');
+  var kb=file.size/1024;
+  user.cv={name:file.name,size:kb>1024?(kb/1024).toFixed(1)+' MB':Math.round(kb)+' KB',recommendations:recommendJobs(text)};
+  save();if(fill)fill.style.width='100%';
+  toast(user.cv.recommendations.length?'تم تحليل السيرة وتجهيز الوظائف المقترحة':'تم تحليل السيرة، لكن لم نجد وظائف مطابقة حالياً');
+  route();
+ }catch(error){
+  console.error('CV analysis failed:',error);
+  if(bar)bar.hidden=true;
+  toast(error&&error.message?error.message:'تعذر تحليل السيرة الذاتية. تحقق من الملف وحاول مجدداً.');
+ }
 }
 
 document.addEventListener('click',function(e){
@@ -557,7 +661,7 @@ document.addEventListener('change',function(e){
  if(t.id==='fg'){F.gov=t.value;paintJobs()}
  if(t.id==='ft'){F.type=t.value;paintJobs()}
  if(t.id==='tg')paintTalents();
- if(t.id==='cvf')uploadCv(t.files[0]);
+ if(t.id==='cvf'){uploadCv(t.files[0]);t.value=''}
 });
 document.addEventListener('dragover',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
