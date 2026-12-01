@@ -203,6 +203,9 @@ summary{cursor:pointer;font-weight:700}
 .modal h2{font-size:22px}
 .modal h4{margin:16px 0 6px}
 .modal ul{margin:0;padding-inline-start:20px;color:var(--muted)}
+.apply-recs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.apply-recs h3{font-size:18px;margin-bottom:6px}
+.apply-recs .hint{margin-bottom:8px}
 .share{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:14px}
 .share a{border:1px solid var(--line);padding:5px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px}
 .mfoot{display:flex;gap:10px;margin-top:20px}
@@ -408,6 +411,13 @@ function viewAuth(){
 function stat(s){return '<span class="pill '+(s==='accepted'?'ok':s==='rejected'?'bad':s==='short'?'gov':'')+'">'+STATUS[s]+'</span>'}
 function flowBar(s){var i=FLOW.indexOf(s);return '<div class="steps-bar'+(s==='rejected'?' bad':'')+'">'+FLOW.map(function(_,k){return '<i class="'+((s==='rejected'?k===0:k<=i)?'on':'')+'"></i>'}).join('')+'</div>'}
 function sw(act,on,t,sub){return '<div class="sw"><div><b>'+t+'</b><small>'+sub+'</small></div><button class="switch" type="button" role="switch" aria-checked="'+on+'" aria-label="'+t+'" data-act="'+act+'"><span></span></button></div>'}
+function cvRecommendations(cv,excludeId,limit){
+ if(!cv||!Array.isArray(cv.recommendations))return [];
+ return cv.recommendations.map(function(r){
+  var job=S.jobs.filter(function(j){return j.id===r.jobId&&j.published})[0];
+  return job?{job:job,terms:Array.isArray(r.terms)?r.terms:[]}:null;
+ }).filter(function(r){return r&&r.job.id!==excludeId}).slice(0,limit||4);
+}
 
 function viewSeeker(){
  var u=U(),orgs=[],seen={};
@@ -416,7 +426,7 @@ function viewSeeker(){
  var offers=S.offers.filter(function(o){return o.to==='me'});
  var dir=S.direct.filter(function(d){return d.mine});
  var saved=S.jobs.filter(function(j){return S.saved.indexOf(j.id)>-1});
- var recommendations=u.cv&&u.cv.recommendations?u.cv.recommendations.map(function(r){return {job:S.jobs.filter(function(j){return j.id===r.jobId&&j.published})[0],terms:r.terms}}).filter(function(r){return !!r.job}):[];
+ var recommendations=cvRecommendations(u.cv,null,4);
  var cv=u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>اسحب سيرتك هنا أو اضغط للاختيار</b></div><div class="hint">PDF أو Word بصيغة DOCX حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
  return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.name.charAt(0))+'</div><div><h1 style="font-size:26px">مرحباً '+esc(u.name)+'</h1><p style="color:var(--muted)">'+esc(u.spec)+' · '+esc(u.gov)+' · <span dir="ltr">+968 '+esc(u.phone)+'</span></p></div></div>'+
   '<div class="dash-grid">'+
@@ -480,8 +490,12 @@ function jobModal(id){
   '<div class="share">مشاركة:<a href="https://wa.me/?text='+txt+'" target="_blank" rel="noopener">واتساب</a><a href="https://twitter.com/intent/tweet?text='+txt+'" target="_blank" rel="noopener">إكس</a><button class="btn small soft" type="button" data-act="copy">نسخ الرابط</button></div>'+
   '<div class="mfoot"><button class="btn" type="button" data-act="apply" data-id="'+id+'"'+(applied?' disabled':'')+' style="flex:1">'+(applied?'تم التقديم':'قدّم الآن بسيرتي')+'</button><button class="icon-btn" type="button" data-act="save" data-id="'+id+'" aria-pressed="'+saved+'" aria-label="حفظ">'+IC.heart+'</button></div>');
 }
-function successModal(t,sub){
- modal('<div class="ok-wrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg><h2 style="margin:10px 0 6px">'+t+'</h2><p style="color:var(--muted)">'+sub+'</p></div><div class="mfoot"><button class="btn" type="button" data-act="close" style="flex:1">تم</button></div>');
+function successModal(t,sub,extra){
+ modal('<div class="ok-wrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg><h2 style="margin:10px 0 6px">'+t+'</h2><p style="color:var(--muted)">'+sub+'</p></div>'+(extra||'')+'<div class="mfoot"><button class="btn" type="button" data-act="close" style="flex:1">تم</button></div>');
+}
+function applicationRecommendations(cv,jobId){
+ var recommendations=cvRecommendations(cv,jobId,3);
+ return '<section class="apply-recs"><h3>وظائف أخرى قد تناسب سيرتك</h3><p class="hint">اقتراحات حسب المهارات المستخرجة من سيرتك الذاتية.</p>'+(recommendations.length?recommendations.map(function(r){return '<div class="row"><div><b>'+esc(r.job.title)+'</b><small>'+esc(r.job.org)+' · '+esc(r.job.gov)+'</small><div class="chips">'+r.terms.map(function(term){return '<span class="pill">'+esc(term)+'</span>'}).join('')+'</div></div><button class="btn small soft" type="button" data-act="open" data-id="'+r.job.id+'">التفاصيل</button></div>'}).join(''):'<div class="empty">لا توجد وظائف أخرى مطابقة حالياً.</div>')+'</section>';
 }
 function offerModal(tid){
  var t=talentList().filter(function(x){return x.id===tid})[0],u=U(),mine=S.jobs.filter(function(j){return j.mine&&j.published});
@@ -497,7 +511,7 @@ function applyTo(id){
  if(!u.cv){closeModal();toast('ارفع سيرتك الذاتية أولاً');go('seeker');return}
  if(S.apps.some(function(a){return a.jobId===id&&a.mine})){toast('قدّمت على هذه الوظيفة مسبقاً');return}
  var a={id:nid(),jobId:id,mine:true,name:u.name,spec:u.spec,gov:u.gov,status:'sent'};S.apps.push(a);save();
- successModal('تم إرسال طلبك','وصلت سيرتك إلى المؤسسة. تابع الحالة من لوحتك.');
+ successModal('تم إرسال طلبك','وصلت سيرتك إلى المؤسسة. تابع الحالة من لوحتك.',applicationRecommendations(u.cv,id));
  setTimeout(function(){var x=S.apps.filter(function(k){return k.id===a.id})[0];if(x&&x.status==='sent'){x.status='review';save();toast('بدأت المؤسسة مراجعة طلبك');if(location.hash==='#seeker')route()}},7000);
 }
 function simulateApplicants(jobId){
