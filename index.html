@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B6B57">
+<meta name="description" content="منصة إسهام الرسمية للتوظيف في سلطنة عُمان، تجمع الباحثين عن عمل والمؤسسات في مكان واحد.">
+<title>إسهام | منصة التوظيف في سلطنة عُمان</title>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout concept: Omani green + frankincense gold; sticky header, hero with floating cards, card grids, dashboards */
+:root{
+  --bg:#F4F8F6;--surface:#FFFFFF;--surface2:#EBF2EE;--ink:#12231D;--muted:#566B62;--line:#D8E3DD;
+  --brand:#0B6B57;--on-brand:#FFFFFF;--brand-soft:#DCEFE8;
+  --accent:#C23B2B;--gold:#7F5710;--gold-soft:#F5EAD0;
+  --ok:#1B7A46;--ok-soft:#DDF1E4;--warn:#8A5A00;--warn-soft:#FBEFD2;--bad:#B3261E;--bad-soft:#FBE4E1;
+  --shadow:0 1px 2px rgba(18,35,29,.06),0 10px 28px rgba(18,35,29,.07);
+  --display:'Readex Pro','Tajawal',system-ui,sans-serif;--body:'Tajawal',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B1612;--surface:#12221C;--surface2:#183028;--ink:#E8F2ED;--muted:#9BB0A8;--line:#24392F;
+  --brand:#46C7A4;--on-brand:#04251C;--brand-soft:#143A30;--accent:#FF8A76;--gold:#E3B861;--gold-soft:#2C2412;
+  --ok:#5AD08A;--ok-soft:#10301E;--warn:#EBB44E;--warn-soft:#33270E;--bad:#FF8F85;--bad-soft:#3A1714;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1612;--surface:#12221C;--surface2:#183028;--ink:#E8F2ED;--muted:#9BB0A8;--line:#24392F;
+  --brand:#46C7A4;--on-brand:#04251C;--brand-soft:#143A30;--accent:#FF8A76;--gold:#E3B861;--gold-soft:#2C2412;
+  --ok:#5AD08A;--ok-soft:#10301E;--warn:#EBB44E;--warn-soft:#33270E;--bad:#FF8F85;--bad-soft:#3A1714;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:31;background:var(--surface);border-bottom:1px solid var(--line)}
+.site .wrap{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:700;font-size:22px}
+.logo svg{width:36px;height:36px}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:500;transition:background .2s,color .2s}
+.nav a:hover{background:var(--surface2);color:var(--ink)}
+.nav a[aria-current="page"]{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;background:var(--brand);color:var(--on-brand);padding:11px 20px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .2s,opacity .2s;box-shadow:0 4px 14px color-mix(in srgb,var(--brand) 30%,transparent)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.small{padding:7px 14px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.btn.soft{background:var(--brand-soft);color:var(--brand);box-shadow:none}
+.btn.danger{background:var(--bad-soft);color:var(--bad);box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s}
+.icon-btn:hover{background:var(--surface2)}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.icon-btn[aria-pressed="true"] svg{fill:currentColor;animation:pop .45s}
+label.f{display:grid;gap:6px;font-weight:500;font-size:14px;color:var(--muted)}
+.inp{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;color:var(--ink);min-width:0;transition:border-color .2s,box-shadow .2s}
+.inp:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+textarea.inp{resize:vertical;min-height:90px}
+.phone{display:flex;direction:ltr;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.phone:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+.phone span{padding:11px 14px;background:var(--surface2);color:var(--muted);font-weight:700}
+.phone input{border:0;flex:1;min-width:0;padding:11px 14px;background:transparent;outline:0;letter-spacing:2px;font-size:17px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.gov{background:var(--gold-soft);color:var(--gold)}.pill.pv{background:var(--brand-soft);color:var(--brand)}
+.switch{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:var(--line);cursor:pointer;flex:none;transition:background .25s}
+.switch span{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .25s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch[aria-checked="true"]{background:var(--brand)}
+.switch[aria-checked="true"] span{inset-inline-start:25px}
+
+/* hero */
+.hero{background-image:radial-gradient(color-mix(in srgb,var(--brand) 20%,transparent) 1.3px,transparent 1.3px);background-size:24px 24px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding-block:56px 40px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:var(--brand-soft);color:var(--brand);padding:5px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.hero h1{font-size:clamp(30px,5vw,50px);font-weight:700;margin:16px 0 14px}
+.hero h1 em{font-style:normal;color:var(--brand);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;inset-inline:0;bottom:-4px;height:6px;border-radius:6px;background:var(--gold-soft);z-index:-1;transform-origin:right;animation:grow .8s .5s both}
+.hero p.lead{color:var(--muted);font-size:18px;max-width:52ch}
+.search{display:flex;gap:8px;background:var(--surface);padding:8px;border-radius:20px;box-shadow:var(--shadow);margin-top:26px;flex-wrap:wrap;border:1px solid var(--line)}
+.search .inp{border:0;flex:1 1 160px}
+.search .inp:focus{box-shadow:none}
+.search select.inp{flex:0 1 150px}
+.stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.stats b{display:block;font-family:var(--display);font-size:30px;color:var(--brand);font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:14px}
+.stage{position:relative;min-height:340px}
+.fcard{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 16px;display:flex;gap:12px;align-items:center;max-width:290px;animation:float 6s ease-in-out infinite}
+.fcard b{font-family:var(--display);display:block;font-size:15px}
+.fcard small{color:var(--muted)}
+.fcard.a{top:0;inset-inline-start:0}.fcard.b{top:112px;inset-inline-end:0;animation-delay:-2s}.fcard.c{top:232px;inset-inline-start:24px;animation-delay:-4s}
+.ring{width:44px;height:44px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;flex:none;animation:pulse 2.4s infinite}
+.ring svg{width:22px;height:22px}
+.rise{animation:rise .7s both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+
+/* sections */
+.page{padding-block:32px 56px;animation:view .45s both}
+.sec{padding-block:36px}
+.sec h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:6px}
+.sec .sub{color:var(--muted);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.job{display:flex;flex-direction:column;gap:14px;transition:transform .25s,border-color .25s;animation:rise .5s both}
+.job:hover{transform:translateY(-4px);border-color:var(--brand)}
+.job-top{display:flex;gap:12px;align-items:flex-start}
+.job-top>div:nth-child(2){flex:1;min-width:0}
+.job h3{font-size:18px}
+.org{color:var(--muted);font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mark{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:700;font-size:20px;flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:14px}
+.meta span{display:inline-flex;gap:5px;align-items:center}
+.meta svg{width:16px;height:16px}
+.job-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:18px 0 12px}
+.seg{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);padding:7px 18px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.skel{height:190px;border-radius:18px;background:linear-gradient(100deg,var(--surface2) 30%,var(--surface) 50%,var(--surface2) 70%);background-size:300% 100%;animation:shimmer 1.2s infinite}
+.empty{text-align:center;color:var(--muted);padding:40px 12px;border:1.5px dashed var(--line);border-radius:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;counter-reset:s}
+.steps .card{position:relative}
+.steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:16px;inset-inline-end:18px;font-family:var(--display);font-size:42px;font-weight:700;color:var(--brand-soft)}
+.steps h3{font-size:18px;margin-bottom:6px}.steps p{color:var(--muted);font-size:15px}
+.band{background:var(--brand);color:var(--on-brand);border-radius:24px;padding:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.band h2{margin-bottom:10px}.band ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.band .btn{background:var(--surface);color:var(--brand);box-shadow:none}
+.band .btn.ghost{background:transparent;color:var(--on-brand);box-shadow:inset 0 0 0 1.5px var(--on-brand)}
+footer{border-top:1px solid var(--line);margin-top:40px;color:var(--muted);font-size:14px}
+footer .wrap{padding-block:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+footer button{background:none;border:0;color:var(--brand);cursor:pointer;text-decoration:underline}
+
+/* auth */
+.auth{max-width:520px;margin-inline:auto}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);padding:5px;border-radius:999px;margin-bottom:22px}
+.tabs button{border:0;background:transparent;padding:10px;border-radius:999px;cursor:pointer;font-weight:700;color:var(--muted);transition:background .25s,color .25s}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+.form{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radios{display:flex;gap:10px;flex-wrap:wrap}
+.radios label{flex:1 1 150px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:14px}
+.radios label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.hint{font-size:13px;color:var(--muted)}
+
+/* dashboards */
+.dash-head{display:flex;gap:16px;align-items:center;margin-bottom:22px;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:20px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-family:var(--display);font-size:28px;font-weight:700}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dash-grid .wide{grid-column:1/-1}
+.card h3{font-size:18px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.card h3 svg{width:20px;height:20px;color:var(--brand)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop svg{width:34px;height:34px;color:var(--brand);margin-bottom:6px}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .12s linear}
+.file{display:flex;gap:12px;align-items:center;background:var(--ok-soft);color:var(--ok);padding:12px 14px;border-radius:14px;font-weight:500}
+.file span{flex:1;min-width:0;overflow-wrap:anywhere}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row>div:first-child{min-width:0;flex:1}
+.row b{display:block;overflow-wrap:anywhere}
+.row small{color:var(--muted)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0}
+.sw small{display:block;color:var(--muted)}
+.banner{border-radius:16px;padding:14px 18px;margin-bottom:18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);color:var(--warn);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile b{font-family:var(--display);font-size:26px;color:var(--brand);display:block}
+.tile span{color:var(--muted);font-size:14px}
+details{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;background:var(--surface)}
+summary{cursor:pointer;font-weight:700}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.steps-bar{display:flex;gap:4px;margin-top:8px}
+.steps-bar i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.steps-bar i.on{background:var(--brand)}
+.steps-bar.bad i.on{background:var(--bad)}
+
+/* modal + toast */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,15,11,.55);display:grid;place-items:center;padding:16px;animation:fade .2s both}
+.modal{position:relative;background:var(--surface);border-radius:24px;max-width:560px;width:100%;max-height:calc(100% - 8px);overflow:auto;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:modal .3s both}
+.modal .x{position:absolute;top:14px;inset-inline-end:14px}
+.modal h2{font-size:22px}
+.modal h4{margin:16px 0 6px}
+.modal ul{margin:0;padding-inline-start:20px;color:var(--muted)}
+.share{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:14px}
+.share a{border:1px solid var(--line);padding:5px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px}
+.mfoot{display:flex;gap:10px;margin-top:20px}
+.ok-wrap{text-align:center;padding:12px 0}
+.ok-wrap svg{width:96px;height:96px}
+.ok-wrap circle{stroke:var(--ok);fill:none;stroke-width:5;stroke-dasharray:289;stroke-dashoffset:289;animation:draw .6s forwards}
+.ok-wrap path{stroke:var(--ok);fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s .5s forwards}
+#toasts{position:fixed;z-index:60;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:8px;pointer-events:none;padding-inline:16px}
+.toast{background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toast .35s both;max-width:100%}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes view{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes modal{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 40%,transparent)}70%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes toast{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr;padding-block:36px 24px}
+  .stage{min-height:300px}
+  .filters{grid-template-columns:1fr 1fr}.filters .inp:first-child{grid-column:1/-1}
+  .band{grid-template-columns:1fr;padding:26px}
+  .dash-grid{grid-template-columns:minmax(0,1fr)}
+  .two{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr 1fr}
+}
+@media (max-width:520px){.fcard{max-width:240px}.grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+<header class="site"><div class="wrap">
+  <a class="logo" href="#home" aria-label="إسهام - الرئيسية">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="var(--brand)"/><path d="M20 8l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L20 24.4l-6.5 3.5 1.3-7.2-5.3-5.1 7.3-1z" fill="var(--on-brand)" opacity=".95"/></svg>
+    <span>إسهام</span></a>
+  <nav class="nav" id="nav" aria-label="التنقل الرئيسي"></nav>
+  <div class="hdr-actions" id="hdr"></div>
+</div></header>
+<main id="app"></main>
+<footer><div class="wrap"><span>إسهام · منصة التوظيف في سلطنة عُمان</span><span>© <span id="year"></span> جميع الحقوق محفوظة</span></div></footer>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var KEY='isham-demo-v1';
+var GOVS=['مسقط','ظفار','مسندم','البريمي','الداخلية','شمال الباطنة','جنوب الباطنة','شمال الشرقية','جنوب الشرقية','الظاهرة','الوسطى'];
+var TYPES={full:'دوام كامل',part:'دوام جزئي',contract:'عقد مؤقت',training:'تدريب'};
+var SECTORS=['تقنية واتصالات','صحة','تعليم','طاقة','تجارة وتجزئة','مالية ومحاسبة','إنشاءات وهندسة','سياحة وضيافة','خدمات حكومية','أخرى'];
+var STATUS={sent:'تم الإرسال',review:'قيد المراجعة',short:'قائمة مختصرة',accepted:'مقبول',rejected:'مرفوض'};
+var FLOW=['sent','review','short','accepted'];
+var CODE='1234';
+
+var IC={
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'
+};
+
+function daysFromNow(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'long'})}catch(e){return iso}}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+
+function seed(){
+ var J=function(id,title,org,kind,sector,gov,city,type,salary,days,desc,req){return {id:id,title:title,org:org,kind:kind,sector:sector,gov:gov,city:city,type:type,salary:salary,deadline:daysFromNow(days),desc:desc,req:req,published:true,mine:false}};
+ return {role:null,users:{seeker:null,employer:null},nid:100,saved:[],apps:[],offers:[],direct:[],
+  jobs:[
+   J(1,'مهندس شبكات','شركة الأفق للاتصالات','private','تقنية واتصالات','مسقط','الخوير','full','650 - 800 ر.ع',19,'تصميم وصيانة شبكات المؤسسات والإشراف على فريق الدعم الفني.',['بكالوريوس في هندسة الاتصالات أو الحاسب','خبرة سنتين في شبكات Cisco أو ما يعادلها','إجادة اللغة الإنجليزية']),
+   J(2,'محاسب مالي','مجموعة نخيل للتجارة','private','مالية ومحاسبة','شمال الباطنة','صحار','full','520 ر.ع',14,'إعداد القيود والتقارير الشهرية ومطابقة الحسابات البنكية.',['بكالوريوس محاسبة','خبرة لا تقل عن 3 سنوات','إتقان Excel ونظام محاسبي']),
+   J(3,'أخصائي موارد بشرية','هيئة التنمية الرقمية','gov','خدمات حكومية','مسقط','بوشر','full','حسب الدرجة الوظيفية',24,'إدارة ملفات الموظفين وإجراءات التعيين والتدريب.',['بكالوريوس في إدارة الأعمال أو الموارد البشرية','معرفة بقانون العمل العُماني']),
+   J(4,'معلم رياضيات','مدرسة النور الأهلية','private','تعليم','الداخلية','نزوى','full','450 ر.ع',10,'تدريس الرياضيات للصفوف 9 إلى 12 وإعداد الاختبارات.',['بكالوريوس في الرياضيات أو التربية','رخصة تدريس سارية']),
+   J(5,'فني صيانة كهربائية','الشركة العُمانية للطاقة المتجددة','private','طاقة','ظفار','صلالة','contract','480 ر.ع',17,'صيانة دورية للمحطات الشمسية الصغيرة ومعالجة الأعطال.',['دبلوم كهرباء','رخصة قيادة','الاستعداد للعمل بنظام المناوبات']),
+   J(6,'متدرب تسويق رقمي','استوديو سراج','private','تجارة وتجزئة','مسقط','القرم','training','مكافأة 150 ر.ع',21,'برنامج تدريبي لستة أشهر على إدارة الحملات والمحتوى.',['حديث تخرج','شغف بالتسويق ووسائل التواصل']),
+   J(7,'ممرض / ممرضة','مجمع الواحة الطبي','private','صحة','البريمي','البريمي','full','600 ر.ع',12,'رعاية المرضى في قسم الباطنية وتوثيق الحالات.',['دبلوم أو بكالوريوس تمريض','ترخيص مزاولة المهنة']),
+   J(8,'مساعد إداري','مركز الخدمات المجتمعية','gov','خدمات حكومية','جنوب الباطنة','الرستاق','part','280 ر.ع',9,'تنظيم المراسلات والأرشفة واستقبال المراجعين.',['دبلوم إدارة مكتبية','إجادة الحاسوب']),
+   J(9,'مطور واجهات أمامية','شركة رقمنة','private','تقنية واتصالات','مسقط','مدينة السلطان قابوس','full','700 - 900 ر.ع',27,'بناء واجهات ويب سريعة ومتجاوبة بالتعاون مع فريق التصميم.',['خبرة في React أو Vue','فهم جيد لـ CSS و JavaScript','معرفة باللغة العربية RTL']),
+   J(10,'مشرف مبيعات','سلسلة أسواق الخليج','private','تجارة وتجزئة','جنوب الشرقية','صور','full','550 ر.ع',13,'الإشراف على فريق المبيعات ومتابعة المخزون والأهداف الشهرية.',['خبرة 3 سنوات في التجزئة','مهارات قيادة وتواصل']),
+   J(11,'مهندس مدني','شركة البناء المتقدم','private','إنشاءات وهندسة','الظاهرة','عبري','contract','750 ر.ع',16,'الإشراف على تنفيذ مشاريع سكنية ومتابعة المقاولين.',['بكالوريوس هندسة مدنية','خبرة موقعية سنتين']),
+   J(12,'مرشد سياحي','هيئة السياحة المحلية','gov','سياحة وضيافة','مسندم','خصب','contract','400 ر.ع',22,'قيادة الجولات البحرية والجبلية وتعريف الزوار بتراث المنطقة.',['إجادة العربية والإنجليزية','شهادة إسعافات أولية'])
+  ],
+  talents:[
+   {id:'t1',name:'سالم الحبسي',gov:'مسقط',spec:'هندسة اتصالات',exp:'2-5 سنوات',skills:'Cisco, Linux, شبكات',phone:'9123 4501',hide:false},
+   {id:'t2',name:'مريم البلوشية',gov:'شمال الباطنة',spec:'محاسبة',exp:'أكثر من 5 سنوات',skills:'Excel, ERP, تدقيق',phone:'',hide:true},
+   {id:'t3',name:'خالد الراشدي',gov:'ظفار',spec:'كهرباء وطاقة',exp:'2-5 سنوات',skills:'صيانة, طاقة شمسية',phone:'9987 2210',hide:false},
+   {id:'t4',name:'أسماء الكندية',gov:'الداخلية',spec:'تربية وتعليم',exp:'أقل من سنتين',skills:'رياضيات, إعداد مناهج',phone:'',hide:true},
+   {id:'t5',name:'يوسف الشكيلي',gov:'مسقط',spec:'تسويق رقمي',exp:'بدون خبرة',skills:'محتوى, تصميم, إعلانات',phone:'7765 0932',hide:false},
+   {id:'t6',name:'هدى المعمرية',gov:'جنوب الشرقية',spec:'تمريض',exp:'2-5 سنوات',skills:'رعاية مرضى, توثيق',phone:'',hide:true}
+  ]};
+}
+var S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.jobs)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function U(){return S.role?S.users[S.role]:null}
+function nid(){S.nid++;return S.nid}
+
+var F={q:'',gov:'',type:'',kind:''};
+var A={role:'seeker',step:1,phone:'',ptype:'mobile'};
+
+function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(function(){t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(function(){t.remove()},320)},3200)}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function opts(list,sel,first){return (first!==undefined?'<option value="">'+first+'</option>':'')+list.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function typeOpts(sel,first){return opts(Object.keys(TYPES).map(function(k){return [k,TYPES[k]]}),sel,first)}
+
+/* ---------- header ---------- */
+var NAV=[['home','الرئيسية'],['jobs','الوظائف'],['talents','الباحثون']];
+function renderChrome(cur){
+ var u=U(),items=NAV.slice();
+ if(u)items.push([S.role,'لوحتي']);
+ $('#nav').innerHTML=items.map(function(i){return '<a href="#'+i[0]+'"'+(i[0]===cur?' aria-current="page"':'')+'>'+i[1]+'</a>'}).join('');
+ $('#hdr').innerHTML='<button class="icon-btn" type="button" data-act="theme" aria-label="تبديل المظهر">'+IC.moon+'</button>'+(u?'<button class="btn ghost small" type="button" data-act="logout">خروج</button>':'<a class="btn small" href="#auth">دخول / تسجيل</a>');
+}
+
+/* ---------- cards ---------- */
+function jobCard(j,i){
+ var saved=S.saved.indexOf(j.id)>-1;
+ return '<article class="card job" style="animation-delay:'+Math.min(i,8)*.05+'s"><div class="job-top"><div class="mark" style="background:hsl('+hue(j.org)+' 42% 36%)">'+esc(j.org.charAt(0))+'</div><div><h3>'+esc(j.title)+'</h3><div class="org">'+esc(j.org)+' <span class="pill '+(j.kind==='gov'?'gov':'pv')+'">'+(j.kind==='gov'?'حكومي':'خاص')+'</span></div></div>'+
+  '<button class="icon-btn" type="button" data-act="save" data-id="'+j.id+'" aria-pressed="'+saved+'" aria-label="حفظ الوظيفة">'+IC.heart+'</button></div>'+
+  '<div class="meta"><span>'+IC.pin+esc(j.city)+'، '+esc(j.gov)+'</span><span>'+IC.bag+TYPES[j.type]+'</span></div>'+
+  '<div class="meta"><b style="color:var(--ink)">'+esc(j.salary||'غير محدد')+'</b></div>'+
+  '<div class="job-bot"><span>'+IC.clock.replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')+' آخر موعد '+fmtDate(j.deadline)+'</span><button class="btn small" type="button" data-act="open" data-id="'+j.id+'">التفاصيل</button></div></article>';
+}
+function shownJobs(){return S.jobs.filter(function(j){return j.published})}
+function filtered(){
+ var q=F.q.trim();
+ return shownJobs().filter(function(j){
+  return (!q||(j.title+' '+j.org+' '+j.sector).indexOf(q)>-1)&&(!F.gov||j.gov===F.gov)&&(!F.type||j.type===F.type)&&(!F.kind||j.kind===F.kind);
+ });
+}
+
+/* ---------- views ---------- */
+function viewHome(){
+ var jobs=shownJobs(),orgs={};jobs.forEach(function(j){orgs[j.org]=1});
+ var talents=S.talents.length+(S.users.seeker&&S.users.seeker.published?1:0);
+ return '<section class="hero"><div class="wrap"><div>'+
+  '<span class="eyebrow rise">'+IC.pin.replace('<svg','<svg width="16" height="16"')+' فرص العمل في سلطنة عُمان</span>'+
+  '<h1 class="rise d1">ساهم بخبرتك، وابدأ <em>مسارك المهني</em> من هنا</h1>'+
+  '<p class="lead rise d2">أرسل سيرتك الذاتية مرة واحدة، وتقدّم إلى فرص المؤسسات الحكومية والخاصة في كل محافظات السلطنة، أو دع المؤسسات تصل إليك.</p>'+
+  '<form class="search rise d3" data-form="hero"><input class="inp" id="hq" type="search" placeholder="المسمى الوظيفي أو اسم الجهة" aria-label="بحث"><select class="inp" id="hg" aria-label="المحافظة">'+opts(GOVS,'','كل المحافظات')+'</select><button class="btn" type="submit">ابحث</button></form>'+
+  '<div class="stats rise d4"><div><b class="count" data-to="'+jobs.length+'">'+jobs.length+'</b><span>وظيفة متاحة</span></div><div><b class="count" data-to="'+Object.keys(orgs).length+'">'+Object.keys(orgs).length+'</b><span>مؤسسة</span></div><div><b class="count" data-to="'+talents+'">'+talents+'</b><span>باحث منشور</span></div><div><b class="count" data-to="11">11</b><span>محافظة</span></div></div>'+
+  '</div><div class="stage" aria-hidden="true">'+
+  '<div class="fcard a"><div class="mark" style="background:hsl(165 42% 32%)">أ</div><div><b>مهندس شبكات</b><small>شركة الأفق · مسقط</small></div></div>'+
+  '<div class="fcard b"><div class="ring">'+IC.check+'</div><div><b>تم استلام سيرتك</b><small>قيد المراجعة من المؤسسة</small></div></div>'+
+  '<div class="fcard c"><div class="mark" style="background:hsl(35 60% 36%)">ن</div><div><b>عرض عمل جديد</b><small>مجموعة نخيل للتجارة</small></div></div>'+
+  '</div></div></section>'+
+  '<section class="sec wrap"><h2>أحدث الفرص</h2><p class="sub">وظائف نشرتها مؤسسات حكومية وخاصة، مرتبة من الأحدث.</p><div class="grid">'+jobs.slice().reverse().slice(0,6).map(jobCard).join('')+'</div><p style="margin-top:20px;text-align:center"><a class="btn ghost" href="#jobs">عرض كل الوظائف</a></p></section>'+
+  '<section class="sec wrap"><h2>كيف تعمل إسهام</h2><p class="sub">ثلاث خطوات للباحث عن عمل.</p><div class="steps">'+
+  '<div class="card"><h3>سجّل برقم هاتفك</h3><p>أدخل رقم جوالك العُماني واستلم رمز التحقق، ثم أكمل ملفك الشخصي.</p></div>'+
+  '<div class="card"><h3>أرفق سيرتك وانشرها</h3><p>ارفع ملف السيرة الذاتية، وفعّل "النشر للجميع" ليراك أصحاب العمل. يمكنك إخفاء رقمك وإيقاف النشر متى شئت.</p></div>'+
+  '<div class="card"><h3>تقدّم أو انتظر العروض</h3><p>قدّم بضغطة واحدة، أو أرسل سيرتك مباشرة إلى أي شركة، وتابع حالة طلباتك.</p></div></div></section>'+
+  '<section class="sec wrap"><div class="band"><div><h2>هل تمثّل مؤسسة؟</h2><ul><li>سجّل برقم رئيس الشركة أو الرقم الأرضي للمؤسسة</li><li>انشر فرصك للجميع وتلقَّ السير الذاتية في لوحة واحدة</li><li>تصفح الباحثين المنشورين وأرسل لهم عروض العمل</li></ul></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="goauth" data-v="employer">تسجيل مؤسسة</button><button class="btn ghost" type="button" data-act="goauth" data-v="seeker">أنا باحث عن عمل</button></div></div></section>';
+}
+
+function viewJobs(){
+ return '<section class="wrap page"><h1>الفرص الوظيفية</h1><p style="color:var(--muted)">جميع الفرص داخل سلطنة عُمان.</p>'+
+  '<div class="filters"><input class="inp" id="fq" type="search" placeholder="ابحث بالمسمى أو الجهة أو القطاع" value="'+esc(F.q)+'" aria-label="بحث"><select class="inp" id="fg" aria-label="المحافظة">'+opts(GOVS,F.gov,'كل المحافظات')+'</select><select class="inp" id="ft" aria-label="نوع الدوام">'+typeOpts(F.type,'كل أنواع الدوام')+'</select></div>'+
+  '<div class="seg" id="seg"></div><p id="jcount" class="hint" style="margin-bottom:12px"></p><div class="grid" id="jlist"></div></section>';
+}
+function paintSeg(){var el=$('#seg');if(!el)return;el.innerHTML=[['','الكل'],['gov','حكومي'],['private','خاص']].map(function(x){return '<button type="button" data-act="kind" data-v="'+x[0]+'" aria-pressed="'+(F.kind===x[0])+'">'+x[1]+'</button>'}).join('')}
+function paintJobs(){
+ var el=$('#jlist');if(!el)return;var r=filtered();
+ $('#jcount').textContent=r.length+' وظيفة';
+ el.innerHTML=r.length?r.map(jobCard).join(''):'<div class="empty" style="grid-column:1/-1">لا توجد وظائف مطابقة. جرّب تغيير البحث أو المحافظة.</div>';
+}
+function afterJobs(first){
+ paintSeg();var el=$('#jlist');
+ if(first){el.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';setTimeout(paintJobs,450)}else paintJobs();
+}
+
+function viewAuth(){
+ var role=A.role,body='';
+ var tabs='<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+(role==='seeker')+'" data-act="tab" data-v="seeker">باحث عن عمل</button><button type="button" role="tab" aria-selected="'+(role==='employer')+'" data-act="tab" data-v="employer">مؤسسة</button></div>';
+ if(A.step===1){
+  body='<form class="form" data-form="phone"><div><h2 style="font-size:22px;margin-bottom:4px">'+(role==='seeker'?'ادخل برقم جوالك':'ادخل برقم المؤسسة')+'</h2><p class="hint">'+(role==='seeker'?'سنرسل لك رمز تحقق من 4 أرقام.':'استخدم رقم رئيس الشركة أو الرقم الأرضي للمؤسسة.')+'</p></div>'+
+   (role==='employer'?'<div class="radios"><label><input type="radio" name="ptype" value="mobile"'+(A.ptype==='mobile'?' checked':'')+'> رقم رئيس الشركة</label><label><input type="radio" name="ptype" value="land"'+(A.ptype==='land'?' checked':'')+'> الرقم الأرضي</label></div>':'')+
+   '<label class="f" for="ph">رقم الهاتف<div class="phone"><span>+968</span><input id="ph" name="ph" inputmode="numeric" maxlength="8" autocomplete="tel-national" placeholder="9XXXXXXX" value="'+esc(A.phone)+'"></div></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">إرسال الرمز</button></form>';
+ }else if(A.step===2){
+  var voice=role==='employer'&&A.ptype==='land';
+  body='<form class="form" data-form="otp"><div><h2 style="font-size:22px;margin-bottom:4px">أدخل رمز التحقق</h2><p class="hint">'+(voice?'سيتصل بك النظام صوتياً على الرقم الأرضي ويقرأ الرمز.':'أرسلنا الرمز إلى')+' <b dir="ltr">+968 '+esc(A.phone)+'</b></p></div><label class="f" for="code">الرمز<input class="inp" id="code" name="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="أدخل رمز التحقق" style="letter-spacing:12px;text-align:center;font-size:24px" dir="ltr"></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">تحقق</button><button class="btn soft" type="button" data-act="back">تغيير الرقم</button></form>';
+ }else if(role==='seeker'){
+  body='<form class="form" data-form="seeker"><h2 style="font-size:22px">أكمل ملفك الشخصي</h2><label class="f" for="nm">الاسم الكامل<input class="inp" id="nm" name="nm" required></label><div class="two"><label class="f" for="gv">المحافظة<select class="inp" id="gv" name="gv">'+opts(GOVS,'مسقط')+'</select></label><label class="f" for="ex">سنوات الخبرة<select class="inp" id="ex" name="ex">'+opts(['بدون خبرة','أقل من سنتين','2-5 سنوات','أكثر من 5 سنوات'],'')+'</select></label></div><label class="f" for="sp">التخصص<input class="inp" id="sp" name="sp" placeholder="مثال: محاسبة" required></label><label class="f" for="sk">المهارات<input class="inp" id="sk" name="sk" placeholder="افصل بينها بفاصلة"></label><button class="btn" type="submit">إنشاء الحساب</button></form>';
+ }else{
+  body='<form class="form" data-form="employer"><h2 style="font-size:22px">بيانات المؤسسة</h2><label class="f" for="on">اسم المؤسسة<input class="inp" id="on" name="on" required></label><div class="two"><label class="f" for="ot">النوع<select class="inp" id="ot" name="ot"><option value="private">خاصة</option><option value="gov">حكومية</option></select></label><label class="f" for="os">القطاع<select class="inp" id="os" name="os">'+opts(SECTORS,'')+'</select></label></div><div class="two"><label class="f" for="og">المحافظة<select class="inp" id="og" name="og">'+opts(GOVS,'مسقط')+'</select></label><label class="f" for="cr">رقم السجل التجاري<input class="inp" id="cr" name="cr" inputmode="numeric" placeholder="اختياري للجهات الحكومية"></label></div><button class="btn" type="submit">إرسال للمراجعة</button></form>';
+ }
+ return '<section class="wrap page"><div class="auth card">'+(A.step<3?tabs:'')+body+'</div></section>';
+}
+
+function stat(s){return '<span class="pill '+(s==='accepted'?'ok':s==='rejected'?'bad':s==='short'?'gov':'')+'">'+STATUS[s]+'</span>'}
+function flowBar(s){var i=FLOW.indexOf(s);return '<div class="steps-bar'+(s==='rejected'?' bad':'')+'">'+FLOW.map(function(_,k){return '<i class="'+((s==='rejected'?k===0:k<=i)?'on':'')+'"></i>'}).join('')+'</div>'}
+function sw(act,on,t,sub){return '<div class="sw"><div><b>'+t+'</b><small>'+sub+'</small></div><button class="switch" type="button" role="switch" aria-checked="'+on+'" aria-label="'+t+'" data-act="'+act+'"><span></span></button></div>'}
+
+function viewSeeker(){
+ var u=U(),orgs=[],seen={};
+ S.jobs.forEach(function(j){if(!seen[j.org]){seen[j.org]=1;orgs.push(j.org)}});
+ var mine=S.apps.filter(function(a){return a.mine});
+ var offers=S.offers.filter(function(o){return o.to==='me'});
+ var dir=S.direct.filter(function(d){return d.mine});
+ var saved=S.jobs.filter(function(j){return S.saved.indexOf(j.id)>-1});
+ var cv=u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>اسحب سيرتك هنا أو اضغط للاختيار</b></div><div class="hint">PDF أو Word حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.doc,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
+ return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.name.charAt(0))+'</div><div><h1 style="font-size:26px">مرحباً '+esc(u.name)+'</h1><p style="color:var(--muted)">'+esc(u.spec)+' · '+esc(u.gov)+' · <span dir="ltr">+968 '+esc(u.phone)+'</span></p></div></div>'+
+  '<div class="dash-grid">'+
+  '<div class="card"><h3>'+IC.up+'السيرة الذاتية</h3>'+cv+'</div>'+
+  '<div class="card"><h3>'+IC.user+'النشر للجميع</h3>'+sw('pub',!!u.published,'انشر ملفي وسيرتي','يظهر ملفك لكل المؤسسات المسجلة')+sw('hide',!!u.hide,'إخفاء رقم هاتفي','تتواصل المؤسسات معك عبر المنصة فقط')+(u.published&&!u.cv?'<p class="hint" style="color:var(--warn)">ارفع سيرتك ليكتمل ملفك المنشور.</p>':'')+'</div>'+
+  '<div class="card wide"><h3>'+IC.bag+'طلباتي ('+mine.length+')</h3>'+(mine.length?mine.slice().reverse().map(function(a){var j=S.jobs.filter(function(x){return x.id===a.jobId})[0];return j?'<div class="row"><div><b>'+esc(j.title)+'</b><small>'+esc(j.org)+' · '+esc(j.gov)+'</small>'+flowBar(a.status)+'</div>'+stat(a.status)+'</div>':''}).join(''):'<div class="empty">لم تقدّم على أي وظيفة بعد. <a href="#jobs">تصفح الوظائف</a></div>')+'</div>'+
+  '<div class="card"><h3>'+IC.mail+'عروض واردة ('+offers.length+')</h3>'+(offers.length?offers.map(function(o){return '<div class="row"><div><b>'+esc(o.org)+'</b><small>'+esc(o.text)+'</small></div><span class="pill ok">جديد</span></div>'}).join(''):'<div class="empty">فعّل النشر للجميع لتصلك عروض المؤسسات.</div>')+'</div>'+
+  '<div class="card"><h3>'+IC.mail+'أرسل سيرتك لشركة</h3><form class="form" data-form="direct"><label class="f" for="dorg">الجهة<input class="inp" id="dorg" name="dorg" list="orglist" placeholder="اختر أو اكتب اسم الشركة" required></label><datalist id="orglist">'+orgs.map(function(o){return '<option value="'+esc(o)+'">'}).join('')+(S.users.employer?'<option value="'+esc(S.users.employer.orgName)+'">':'')+'</datalist><label class="f" for="dmsg">رسالة قصيرة<textarea class="inp" id="dmsg" name="dmsg" placeholder="عرّف بنفسك واذكر ما تبحث عنه"></textarea></label><button class="btn" type="submit">إرسال السيرة</button></form>'+(dir.length?'<div style="margin-top:12px">'+dir.slice().reverse().map(function(d){return '<div class="row"><div><b>'+esc(d.org)+'</b><small>أُرسلت '+fmtDate(d.date)+'</small></div><span class="pill ok">تم الإرسال</span></div>'}).join('')+'</div>':'')+'</div>'+
+  '<div class="card"><h3>'+IC.heart+'الوظائف المحفوظة ('+saved.length+')</h3>'+(saved.length?saved.map(function(j){return '<div class="row"><div><b>'+esc(j.title)+'</b><small>'+esc(j.org)+'</small></div><button class="btn small soft" type="button" data-act="open" data-id="'+j.id+'">فتح</button></div>'}).join(''):'<div class="empty">اضغط على القلب في أي وظيفة لحفظها.</div>')+'</div>'+
+  '</div></section>';
+}
+
+function viewEmployer(){
+ var u=U(),jobs=S.jobs.filter(function(j){return j.mine}),ids=jobs.map(function(j){return j.id});
+ var apps=S.apps.filter(function(a){return ids.indexOf(a.jobId)>-1});
+ var dir=S.direct.filter(function(d){return d.org===u.orgName});
+ var pend=!u.approved;
+ return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.orgName.charAt(0))+'</div><div><h1 style="font-size:26px">'+esc(u.orgName)+'</h1><p style="color:var(--muted)">'+(u.orgType==='gov'?'جهة حكومية':'مؤسسة خاصة')+' · '+esc(u.sector)+' · '+esc(u.gov)+' · <span dir="ltr">+968 '+esc(u.phone)+'</span></p></div> '+(pend?'<span class="pill warn">قيد المراجعة</span>':'<span class="pill ok">معتمدة</span>')+'</div>'+
+  (pend?'<div class="banner"><span>حسابك قيد مراجعة إدارة المنصة. سيتم إشعارك عند اكتمال الاعتماد.</span></div>':'')+
+  '<div class="tiles"><div class="tile"><b>'+jobs.length+'</b><span>وظائفي</span></div><div class="tile"><b>'+(apps.length+dir.length)+'</b><span>سير ذاتية واردة</span></div><div class="tile"><b>'+apps.filter(function(a){return a.status==='accepted'}).length+'</b><span>مقبولون</span></div></div>'+
+  '<div class="dash-grid"><div class="card"><h3>'+IC.bag+'نشر فرصة جديدة</h3><form class="form" data-form="post"><label class="f" for="jt">المسمى الوظيفي<input class="inp" id="jt" name="jt" required'+(pend?' disabled':'')+'></label><div class="two"><label class="f" for="jy">نوع الدوام<select class="inp" id="jy" name="jy"'+(pend?' disabled':'')+'>'+typeOpts('full')+'</select></label><label class="f" for="jg">المحافظة<select class="inp" id="jg" name="jg"'+(pend?' disabled':'')+'>'+opts(GOVS,u.gov)+'</select></label></div><div class="two"><label class="f" for="js">الراتب (اختياري)<input class="inp" id="js" name="js" placeholder="مثال: 500 ر.ع"'+(pend?' disabled':'')+'></label><label class="f" for="jd">آخر موعد للتقديم<input class="inp" id="jd" name="jd" type="date" value="'+daysFromNow(21)+'" min="'+daysFromNow(0)+'"'+(pend?' disabled':'')+'></label></div><label class="f" for="jx">الوصف والشروط<textarea class="inp" id="jx" name="jx"'+(pend?' disabled':'')+'></textarea></label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="jp" checked'+(pend?' disabled':'')+'> النشر للجميع الآن</label><button class="btn" type="submit"'+(pend?' disabled':'')+'>نشر الفرصة</button></form></div>'+
+  '<div class="card"><h3>'+IC.user+'الباحثون المنشورون</h3><p class="hint" style="margin-bottom:12px">تصفح السير الذاتية المنشورة وأرسل عروض عمل مباشرة.</p><a class="btn" href="#talents">استعرض الباحثين</a>'+(dir.length?'<div style="margin-top:16px"><b>سير وردت مباشرة</b>'+dir.map(function(d){return '<div class="row"><div><b>'+esc(d.from)+'</b><small>'+esc(d.msg||'بدون رسالة')+'</small></div></div>'}).join('')+'</div>':'')+'</div>'+
+  '<div class="card wide"><h3>'+IC.bag+'وظائفي والمتقدمون</h3>'+(jobs.length?jobs.slice().reverse().map(function(j){
+    var ja=apps.filter(function(a){return a.jobId===j.id});
+    return '<details open><summary>'+esc(j.title)+' <span class="pill '+(j.published?'ok':'warn')+'">'+(j.published?'منشورة للجميع':'مسودة')+'</span> <span class="hint">('+ja.length+' متقدم)</span></summary><div class="acts" style="margin-block:10px"><button class="btn small soft" type="button" data-act="jobpub" data-id="'+j.id+'">'+(j.published?'إيقاف النشر':'نشر للجميع')+'</button><button class="btn small ghost" type="button" data-act="open" data-id="'+j.id+'">معاينة</button></div>'+
+    (ja.length?ja.map(function(a){return '<div class="row"><div><b>'+esc(a.name)+'</b><small>'+esc(a.spec)+' · '+esc(a.gov)+'</small><div class="acts"><button class="btn small soft" type="button" data-act="setst" data-id="'+a.id+'" data-v="short">قائمة مختصرة</button><button class="btn small soft" type="button" data-act="setst" data-id="'+a.id+'" data-v="accepted">قبول</button><button class="btn small danger" type="button" data-act="setst" data-id="'+a.id+'" data-v="rejected">رفض</button></div></div>'+stat(a.status)+'</div>'}).join(''):'<p class="hint">لا يوجد متقدمون بعد.</p>')+'</details>';
+  }).join(''):'<div class="empty">لم تنشر أي وظيفة بعد.</div>')+'</div></div></section>';
+}
+
+function talentList(){
+ var u=S.users.seeker,list=S.talents.slice();
+ if(u&&u.published)list.unshift({id:'me',name:u.name,gov:u.gov,spec:u.spec,exp:u.exp,skills:u.skills,phone:u.phone,hide:u.hide,you:true});
+ return list;
+}
+function viewTalents(){
+ if(S.role!=='employer'){
+  return '<section class="wrap page"><div class="auth card" style="text-align:center"><h2 style="margin-bottom:8px">قسم الباحثين للمؤسسات</h2><p style="color:var(--muted);margin-bottom:18px">تصفّح السير الذاتية المنشورة متاح لحسابات المؤسسات المعتمدة فقط.</p><button class="btn" type="button" data-act="goauth" data-v="employer">الدخول كمؤسسة</button></div></section>';
+ }
+ var u=U();
+ if(!u.approved)return '<section class="wrap page"><div class="auth card" style="text-align:center"><h2 style="margin-bottom:8px">حسابك قيد المراجعة</h2><p style="color:var(--muted);margin-bottom:18px">يفتح هذا القسم بعد موافقة المشرف.</p><a class="btn" href="#employer">العودة للوحتي</a></div></section>';
+ return '<section class="wrap page"><h1>الباحثون المنشورون</h1><p style="color:var(--muted)">باحثون فعّلوا النشر للجميع. أرقام الهواتف تظهر فقط لمن سمح بذلك.</p><div class="filters" style="grid-template-columns:2fr 1fr"><input class="inp" id="tq" type="search" placeholder="ابحث بالتخصص أو المهارة" aria-label="بحث"><select class="inp" id="tg" aria-label="المحافظة">'+opts(GOVS,'','كل المحافظات')+'</select></div><div class="grid" id="tlist"></div></section>';
+}
+function paintTalents(){
+ var el=$('#tlist');if(!el)return;var q=($('#tq').value||'').trim(),g=$('#tg').value;
+ var r=talentList().filter(function(t){return (!q||(t.spec+' '+t.skills+' '+t.name).indexOf(q)>-1)&&(!g||t.gov===g)});
+ el.innerHTML=r.length?r.map(function(t,i){return '<article class="card job" style="animation-delay:'+Math.min(i,8)*.05+'s"><div class="job-top"><div class="mark" style="background:hsl('+hue(t.name)+' 42% 36%)">'+esc(t.name.charAt(0))+'</div><div><h3>'+esc(t.name)+(t.you?' <span class="pill ok">أنت</span>':'')+'</h3><div class="org">'+esc(t.spec)+'</div></div></div><div class="meta"><span>'+IC.pin+esc(t.gov)+'</span><span>'+IC.clock+esc(t.exp)+'</span></div><div class="chips">'+String(t.skills||'').split(/[,،]/).filter(Boolean).map(function(s){return '<span class="pill">'+esc(s.trim())+'</span>'}).join('')+'</div><div class="job-bot"><span>'+(t.hide?'الرقم مخفي':'<span dir="ltr">+968 '+esc(t.phone)+'</span>')+'</span><button class="btn small" type="button" data-act="offer" data-id="'+t.id+'">إرسال عرض عمل</button></div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1">لا يوجد باحثون مطابقون.</div>';
+}
+
+/* ---------- modals ---------- */
+function modal(html){closeModal();var r=$('#modal-root');r.innerHTML='<div class="overlay" data-act="bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';var b=$('#modal-root .x');if(b)b.focus()}
+function closeModal(){$('#modal-root').innerHTML=''}
+function jobModal(id){
+ var j=S.jobs.filter(function(x){return x.id===id})[0];if(!j)return;
+ var saved=S.saved.indexOf(id)>-1,txt=encodeURIComponent('فرصة عمل: '+j.title+' - '+j.org+' ('+j.gov+') على منصة إسهام\n'+location.href.split('#')[0]+'#jobs');
+ var applied=S.apps.some(function(a){return a.jobId===id&&a.mine});
+ modal('<button class="icon-btn x" type="button" data-act="close" aria-label="إغلاق">×</button><div class="job-top" style="padding-inline-end:46px"><div class="mark" style="background:hsl('+hue(j.org)+' 42% 36%)">'+esc(j.org.charAt(0))+'</div><div><h2>'+esc(j.title)+'</h2><div class="org">'+esc(j.org)+' <span class="pill '+(j.kind==='gov'?'gov':'pv')+'">'+(j.kind==='gov'?'حكومي':'خاص')+'</span></div></div></div>'+
+  '<div class="chips" style="margin-top:14px"><span class="pill">'+esc(j.city)+'، '+esc(j.gov)+'</span><span class="pill">'+TYPES[j.type]+'</span><span class="pill">'+esc(j.sector)+'</span><span class="pill gov">'+esc(j.salary||'الراتب غير محدد')+'</span></div>'+
+  '<h4>الوصف</h4><p style="color:var(--muted)">'+esc(j.desc||'لا يوجد وصف.')+'</p>'+(j.req&&j.req.length?'<h4>المتطلبات</h4><ul>'+j.req.map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>':'')+
+  '<p class="hint" style="margin-top:12px">آخر موعد للتقديم: '+fmtDate(j.deadline)+'</p>'+
+  '<div class="share">مشاركة:<a href="https://wa.me/?text='+txt+'" target="_blank" rel="noopener">واتساب</a><a href="https://twitter.com/intent/tweet?text='+txt+'" target="_blank" rel="noopener">إكس</a><button class="btn small soft" type="button" data-act="copy">نسخ الرابط</button></div>'+
+  '<div class="mfoot"><button class="btn" type="button" data-act="apply" data-id="'+id+'"'+(applied?' disabled':'')+' style="flex:1">'+(applied?'تم التقديم':'قدّم الآن بسيرتي')+'</button><button class="icon-btn" type="button" data-act="save" data-id="'+id+'" aria-pressed="'+saved+'" aria-label="حفظ">'+IC.heart+'</button></div>');
+}
+function successModal(t,sub){
+ modal('<div class="ok-wrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg><h2 style="margin:10px 0 6px">'+t+'</h2><p style="color:var(--muted)">'+sub+'</p></div><div class="mfoot"><button class="btn" type="button" data-act="close" style="flex:1">تم</button></div>');
+}
+function offerModal(tid){
+ var t=talentList().filter(function(x){return x.id===tid})[0],u=U(),mine=S.jobs.filter(function(j){return j.mine&&j.published});
+ if(!t)return;
+ modal('<button class="icon-btn x" type="button" data-act="close" aria-label="إغلاق">×</button><h2 style="padding-inline-end:46px">عرض عمل إلى '+esc(t.name)+'</h2><form class="form" data-form="offer" data-id="'+esc(tid)+'" style="margin-top:14px"><label class="f" for="oj">الوظيفة (اختياري)<select class="inp" id="oj" name="oj">'+opts(mine.map(function(j){return [j.title,j.title]}),'','بدون ربط بوظيفة')+'</select></label><label class="f" for="ot2">الرسالة<textarea class="inp" id="ot2" name="ot2" required>مرحباً '+esc(t.name)+'، اطلعنا على ملفك في إسهام ونودّ دعوتك للانضمام إلى '+esc(u.orgName)+'.</textarea></label><button class="btn" type="submit">إرسال العرض</button></form>');
+}
+
+/* ---------- actions ---------- */
+function applyTo(id){
+ var u=U();
+ if(!u){closeModal();toast('سجّل دخولك كباحث عن عمل أولاً');A.role='seeker';A.step=1;go('auth');return}
+ if(S.role!=='seeker'){toast('التقديم متاح لحسابات الباحثين فقط');return}
+ if(!u.cv){closeModal();toast('ارفع سيرتك الذاتية أولاً');go('seeker');return}
+ if(S.apps.some(function(a){return a.jobId===id&&a.mine})){toast('قدّمت على هذه الوظيفة مسبقاً');return}
+ var a={id:nid(),jobId:id,mine:true,name:u.name,spec:u.spec,gov:u.gov,status:'sent'};S.apps.push(a);save();
+ successModal('تم إرسال طلبك','وصلت سيرتك إلى المؤسسة. تابع الحالة من لوحتك.');
+ setTimeout(function(){var x=S.apps.filter(function(k){return k.id===a.id})[0];if(x&&x.status==='sent'){x.status='review';save();toast('بدأت المؤسسة مراجعة طلبك');if(location.hash==='#seeker')route()}},7000);
+}
+function simulateApplicants(jobId){
+ setTimeout(function(){
+  var pool=S.talents.slice(0,3);
+  pool.slice(0,2).forEach(function(t){S.apps.push({id:nid(),jobId:jobId,mine:false,name:t.name,spec:t.spec,gov:t.gov,status:'sent'})});
+  save();toast('وصل متقدمان جديدان على وظيفتك');
+  if(location.hash==='#employer')route();
+ },3500);
+}
+function uploadCv(file){
+ if(!file)return;
+ if(file.size>5*1024*1024){toast('حجم الملف أكبر من 5 ميجابايت');return}
+ if(!/\.(pdf|docx?)$/i.test(file.name)){toast('الصيغ المقبولة: PDF أو Word');return}
+ var bar=$('#bar'),fill=$('#bar i'),p=0;bar.hidden=false;
+ var t=setInterval(function(){p+=Math.random()*18+6;if(p>=100){p=100;clearInterval(t);var kb=file.size/1024;U().cv={name:file.name,size:kb>1024?(kb/1024).toFixed(1)+' MB':Math.round(kb)+' KB'};save();toast('تم رفع السيرة الذاتية');route()}fill.style.width=p+'%'},140);
+}
+
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var act=el.dataset.act,id=el.dataset.id?(isNaN(+el.dataset.id)?el.dataset.id:+el.dataset.id):null,u=U();
+ if(act==='bg'){if(e.target===el)closeModal();return}
+ switch(act){
+  case 'close':closeModal();break;
+  case 'open':jobModal(id);break;
+  case 'save':
+   var i=S.saved.indexOf(id);if(i>-1){S.saved.splice(i,1);toast('أُزيلت من المحفوظات')}else{S.saved.push(id);toast('حُفظت الوظيفة')}
+   save();el.setAttribute('aria-pressed',S.saved.indexOf(id)>-1);
+   var c=document.querySelector('.job [data-act="save"][data-id="'+id+'"]');if(c)c.setAttribute('aria-pressed',S.saved.indexOf(id)>-1);
+   if(location.hash==='#seeker'&&!$('#modal-root .modal'))route();
+   break;
+  case 'apply':applyTo(id);break;
+  case 'copy':
+   var link=location.href.split('#')[0]+'#jobs';
+   try{navigator.clipboard.writeText(link).then(function(){toast('تم نسخ الرابط')},function(){toast(link)})}catch(x){toast(link)}break;
+  case 'theme':
+   var d=document.documentElement,dark=d.getAttribute('data-theme')==='dark'||(!d.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+   d.setAttribute('data-theme',dark?'light':'dark');break;
+  case 'logout':S.role=null;save();toast('تم تسجيل الخروج');go('home');break;
+  case 'reset':try{localStorage.removeItem(KEY)}catch(x){}S=seed();F={q:'',gov:'',type:'',kind:''};A={role:'seeker',step:1,phone:'',ptype:'mobile'};closeModal();toast('أُعيد ضبط التجربة');go('home');break;
+  case 'goauth':A={role:el.dataset.v,step:1,phone:'',ptype:'mobile'};S.role=null;save();go('auth');break;
+  case 'tab':A.role=el.dataset.v;A.step=1;A.phone='';route();break;
+  case 'back':A.step=1;route();break;
+  case 'kind':F.kind=el.dataset.v;paintSeg();paintJobs();break;
+  case 'pick':var f=$('#cvf');if(f)f.click();break;
+  case 'rmcv':u.cv=null;save();route();break;
+  case 'pub':u.published=!u.published;save();toast(u.published?'ملفك الآن منشور للمؤسسات':'تم إيقاف النشر');route();break;
+  case 'hide':u.hide=!u.hide;save();route();break;
+  case 'approve':u.approved=true;save();toast('وافق المشرف على حساب مؤسستك');route();break;
+  case 'jobpub':var jb=S.jobs.filter(function(x){return x.id===id})[0];jb.published=!jb.published;save();toast(jb.published?'نُشرت الوظيفة للجميع':'أُوقف نشر الوظيفة');route();break;
+  case 'setst':var ap=S.apps.filter(function(x){return x.id===id})[0];ap.status=el.dataset.v;save();toast('تم تحديث الحالة: '+STATUS[ap.status]);route();break;
+  case 'offer':offerModal(id);break;
+ }
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape')closeModal();
+ if((e.key==='Enter'||e.key===' ')&&e.target.id==='drop'){e.preventDefault();var f=$('#cvf');if(f)f.click()}
+});
+document.addEventListener('input',function(e){
+ if(e.target.id==='fq'){F.q=e.target.value;paintJobs()}
+ if(e.target.id==='tq')paintTalents();
+ if(e.target.name==='ptype')A.ptype=e.target.value;
+});
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.id==='fg'){F.gov=t.value;paintJobs()}
+ if(t.id==='ft'){F.type=t.value;paintJobs()}
+ if(t.id==='tg')paintTalents();
+ if(t.id==='cvf')uploadCv(t.files[0]);
+});
+document.addEventListener('dragover',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('over');uploadCv(e.dataTransfer.files[0])}});
+
+function checkPhone(raw){
+ var p=raw.replace(/\D/g,'');
+ if(p.length!==8)return 'رقم الهاتف في سلطنة عُمان مكوّن من 8 أرقام';
+ var mobile=p[0]==='7'||p[0]==='9',land=p[0]==='2';
+ if(A.role==='seeker'&&!mobile)return 'رقم الباحث يجب أن يكون جوالاً يبدأ بـ 7 أو 9';
+ if(A.role==='employer'&&A.ptype==='mobile'&&!mobile)return 'رقم رئيس الشركة يبدأ بـ 7 أو 9';
+ if(A.role==='employer'&&A.ptype==='land'&&!land)return 'الرقم الأرضي يبدأ بـ 2';
+ return '';
+}
+document.addEventListener('submit',function(e){
+ var f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
+ var n=f.dataset.form,d=new FormData(f),g=function(k){return String(d.get(k)||'').trim()};
+ if(n==='hero'){F.q=$('#hq').value;F.gov=$('#hg').value;F.type='';F.kind='';go('jobs')}
+ if(n==='phone'){
+  if(A.role==='employer')A.ptype=g('ptype')||'mobile';
+  var m=checkPhone(g('ph'));if(m){$('#err').textContent=m;return}
+  A.phone=g('ph').replace(/\D/g,'');A.step=2;route();
+ }
+ if(n==='otp'){
+  if(g('code')!==CODE){$('#err').textContent='الرمز غير صحيح';return}
+  var ex=S.users[A.role];
+  if(ex&&ex.phone===A.phone){S.role=A.role;save();toast('أهلاً بعودتك');go(A.role);return}
+  A.step=3;route();
+ }
+ if(n==='seeker'){
+  S.users.seeker={phone:A.phone,name:g('nm'),gov:g('gv'),exp:g('ex'),spec:g('sp'),skills:g('sk'),cv:null,published:false,hide:true};
+  S.role='seeker';save();toast('تم إنشاء حسابك. ارفع سيرتك الذاتية للبدء');go('seeker');
+ }
+ if(n==='employer'){
+  S.users.employer={phone:A.phone,ptype:A.ptype,orgName:g('on'),orgType:g('ot'),sector:g('os'),gov:g('og'),cr:g('cr'),approved:false};
+  S.role='employer';save();toast('أُرسل طلبك للمراجعة');go('employer');
+ }
+ if(n==='direct'){
+  var u=U();S.direct.push({id:nid(),mine:true,org:g('dorg'),msg:g('dmsg'),from:u.name,date:daysFromNow(0)});save();
+  if(!u.cv)toast('أُرسل طلبك. تذكّر رفع سيرتك الذاتية');else toast('أُرسلت سيرتك إلى '+g('dorg'));route();
+ }
+ if(n==='post'){
+  var eu=U(),job={id:nid(),title:g('jt'),org:eu.orgName,kind:eu.orgType,sector:eu.sector,gov:g('jg'),city:g('jg'),type:g('jy'),salary:g('js'),deadline:g('jd')||daysFromNow(21),desc:g('jx'),req:[],published:d.get('jp')==='on',mine:true};
+  S.jobs.push(job);save();
+  toast(job.published?'نُشرت الفرصة للجميع':'حُفظت كمسودة');
+  if(job.published)simulateApplicants(job.id);
+  route();
+ }
+ if(n==='offer'){
+  var tid=f.dataset.id,eu2=U();
+  if(tid==='me')S.offers.push({id:nid(),to:'me',org:eu2.orgName,text:g('ot2')});
+  save();closeModal();successModal('أُرسل العرض','وصل عرضك إلى الباحث.');
+ }
+});
+
+/* ---------- router ---------- */
+function countUp(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('.count').forEach(function(el){
+  var to=+el.dataset.to,t0=null;
+  function step(ts){if(t0===null)t0=ts;var p=Math.min((ts-t0)/1100,1);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)}
+  el.textContent='0';requestAnimationFrame(step);
+ });
+}
+var prev='';
+function route(){
+ var h=(location.hash||'#home').slice(1),views={home:viewHome,jobs:viewJobs,auth:viewAuth,seeker:viewSeeker,employer:viewEmployer,talents:viewTalents};
+ if(!views[h])h='home';
+ if((h==='seeker'||h==='employer')&&S.role!==h){A.role=h;A.step=1;A.phone='';h='auth'}
+ if(h==='auth'&&S.role){h=S.role}
+ if(h==='auth'&&prev!=='auth'&&A.step>1){A.step=1}
+ $('#app').innerHTML=views[h]();
+ renderChrome(h);
+ if(h!==prev)window.scrollTo(0,0);
+ if(h==='home')countUp();
+ if(h==='jobs')afterJobs(prev!=='jobs');
+ if(h==='talents')paintTalents();
+ prev=h;
+}
+window.addEventListener('hashchange',route);
+var year=$('#year');
+if(year)year.textContent=new Date().getFullYear();
+route();
+})();
+</script>
+
+</body></html>
