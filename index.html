@@ -253,6 +253,7 @@ summary{cursor:pointer;font-weight:700}
 <div id="modal-root"></div>
 <div id="toasts" aria-live="polite"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 'use strict';
@@ -265,6 +266,10 @@ var SECTORS=['تقنية واتصالات','صحة','تعليم','طاقة','ت�
 var STATUS={sent:'تم الإرسال',review:'قيد المراجعة',short:'قائمة مختصرة',accepted:'مقبول',rejected:'مرفوض'};
 var FLOW=['sent','review','short','accepted'];
 var CODE='1234';
+var SB_URL='https://llyinlsdzrhhctlalttb.supabase.co';
+var SB_PUBLIC_KEY='sb_publishable_8Rk7r0Am_x6d4NFGMOfwWw_kGRje2vC';
+var SB=window.supabase?window.supabase.createClient(SB_URL,SB_PUBLIC_KEY):null;
+var SB_USER=null,SB_PROFILE=null,PUBLIC_TALENTS=[],PUBLIC_TALENT_REQUEST=0,PUBLIC_PROFILE_REQUEST=0;
 
 var IC={
  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -314,9 +319,117 @@ if(!S||!S.jobs)S=seed();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function U(){return S.role?S.users[S.role]:null}
 function nid(){S.nid++;return S.nid}
+function seekerFromRemote(profile,docs){
+ var cvDoc=docs.filter(function(d){return d.category==='cv'})[0];
+ return {
+  userId:profile.user_id,name:profile.full_name,email:profile.email,gov:profile.governorate,
+  exp:profile.experience,spec:profile.specialization,skills:profile.skills,bio:profile.bio,
+  published:profile.is_public,hide:true,cv:cvDoc?{id:cvDoc.id,name:cvDoc.file_name,size:Math.ceil(cvDoc.file_size/1024)+' KB',storagePath:cvDoc.storage_path,storage_path:cvDoc.storage_path,recommendations:profile.recommendations||[]}:null,
+  documents:docs.filter(function(d){return d.category!=='cv'})
+ };
+}
+async function loadSeekerAccount(){
+ var result=await SB.from('seeker_profiles').select('*').eq('user_id',SB_USER.id).maybeSingle();
+ if(result.error)throw result.error;
+ if(!result.data){
+  SB_PROFILE=null;S.role=null;S.users.seeker=null;A.role='seeker';A.email=SB_USER.email||'';A.step=3;save();return;
+ }
+ var docs=await SB.from('seeker_documents').select('*').eq('user_id',SB_USER.id).order('created_at',{ascending:false});
+ if(docs.error)throw docs.error;
+ SB_PROFILE=result.data;S.users.seeker=seekerFromRemote(result.data,docs.data||[]);S.role='seeker';A.role='seeker';save();
+}
+async function requestSeekerCode(email){
+ var result=await SB.auth.signInWithOtp({email:email,options:{shouldCreateUser:true,data:{account_type:'seeker'}}});
+ if(result.error)throw result.error;
+ A.email=email;A.step=2;route();
+}
+async function verifySeekerCode(email,token){
+ var result=await SB.auth.verifyOtp({email:email,token:token,type:'email'});
+ if(result.error)throw result.error;
+ SB_USER=result.data.user;A.email=email;
+ await loadSeekerAccount();
+ if(SB_PROFILE){go('seeker');return}
+ A.step=3;go('auth');
+}
+async function createSeekerProfile(formData){
+ var row={user_id:SB_USER.id,full_name:String(formData.get('nm')||'').trim(),email:String(formData.get('email')||'').trim(),governorate:String(formData.get('gv')||''),experience:String(formData.get('ex')||''),specialization:String(formData.get('sp')||'').trim(),skills:String(formData.get('sk')||'').trim(),bio:String(formData.get('bio')||'').trim(),is_public:false,recommendations:[]};
+ var result=await SB.from('seeker_profiles').insert(row).select('*').single();
+ if(result.error)throw result.error;
+ SB_PROFILE=result.data;S.users.seeker=seekerFromRemote(result.data,[]);S.role='seeker';save();go('seeker');
+}
+async function updateSeekerProfile(formData){
+ var values={full_name:String(formData.get('nm')||'').trim(),email:String(formData.get('email')||'').trim(),governorate:String(formData.get('gv')||''),experience:String(formData.get('ex')||''),specialization:String(formData.get('sp')||'').trim(),skills:String(formData.get('sk')||'').trim(),bio:String(formData.get('bio')||'').trim(),updated_at:new Date().toISOString()};
+ var result=await SB.from('seeker_profiles').update(values).eq('user_id',SB_USER.id).select('*').single();
+ if(result.error)throw result.error;
+ SB_PROFILE=result.data;await loadSeekerAccount();save();toast('تم حفظ بيانات الملف الشخصي');route();
+}
+async function setProfilePublic(isPublic){
+ var result=await SB.from('seeker_profiles').update({is_public:isPublic,updated_at:new Date().toISOString()}).eq('user_id',SB_USER.id).select('*').single();
+ if(result.error)throw result.error;
+ SB_PROFILE=result.data;await loadSeekerAccount();save();toast(isPublic?'أصبح ملفك ومرفقاتك متاحاً للزوار':'تم إخفاء ملفك ومرفقاتك عن الزوار');route();
+}
+async function uploadProfileDocument(file,category){
+ if(!SB_USER)throw new Error('سجّل الدخول قبل رفع الملفات.');
+ if(!file||file.size>10*1024*1024)throw new Error('الحد الأقصى لحجم كل مستند هو 10 ميجابايت.');
+ if(!/\.(pdf|docx?|png|jpe?g)$/i.test(file.name))throw new Error('الصيغ المدعومة: PDF أو Word أو JPG أو PNG.');
+ var ext=(file.name.match(/\.[^.]+$/)||[''])[0].toLowerCase();
+ var path=SB_USER.id+'/'+category+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+ext;
+ var upload=await SB.storage.from('seeker-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+ if(upload.error)throw upload.error;
+ var row={user_id:SB_USER.id,category:category,storage_path:path,file_name:file.name,file_size:file.size,content_type:file.type||'application/octet-stream'};
+ var saved=await SB.from('seeker_documents').insert(row).select('*').single();
+ if(saved.error){
+  var cleanup=await SB.storage.from('seeker-files').remove([path]);
+  if(cleanup.error)console.error('Could not clean up an unlinked upload:',cleanup.error);
+  throw saved.error;
+ }
+ return saved.data;
+}
+async function removeProfileDocument(doc){
+ var result=await SB.from('seeker_documents').delete().eq('id',doc.id).eq('user_id',SB_USER.id);
+ if(result.error)throw result.error;
+ var storage=await SB.storage.from('seeker-files').remove([doc.storage_path]);
+ if(storage.error){
+  try{await loadSeekerAccount();save();route()}catch(refreshError){console.error('Could not refresh the profile after document deletion:',refreshError)}
+  throw new Error('حُذف المستند من الملف، لكن تعذر حذف الملف المخزن. حاول مجدداً أو تواصل مع الدعم.');
+ }
+ await loadSeekerAccount();save();toast('تم حذف المستند');route();
+}
+async function uploadProfileDocuments(files,category){
+ var uploaded=0,uploadError=null;
+ for(var i=0;i<files.length;i++){
+  try{await uploadProfileDocument(files[i],category);uploaded++}
+  catch(error){uploadError=error;break}
+ }
+ if(uploaded){
+  try{await loadSeekerAccount();save();route()}
+  catch(refreshError){console.error('Could not refresh the profile after document upload:',refreshError);toast('تم رفع الملفات، لكن تعذر تحديث القائمة. حدّث الصفحة.');return}
+ }
+ if(uploadError){console.error('Profile document upload failed:',uploadError);toast(uploaded?'تم رفع '+uploaded+' ملف، وتعذر رفع البقية: '+(uploadError.message||'تحقق من الملف وحاول مجدداً.'):uploadError.message||'تعذر رفع المستند. تحقق من الملف وحاول مجدداً.')}
+ else toast('تم رفع '+uploaded+' ملف');
+}
+async function initializeAuth(){
+ if(!SB){console.error('Supabase client library did not load');toast('تعذر الاتصال بخدمة الحسابات. حدّث الصفحة وحاول مجدداً.');route();return}
+ try{
+  var result=await SB.auth.getSession();
+  if(result.error)throw result.error;
+  SB_USER=result.data.session?result.data.session.user:null;
+  if(SB_USER){await loadSeekerAccount();if(SB_PROFILE)go('seeker');else go('auth')}
+  else if(S.role==='seeker'){S.role=null;S.users.seeker=null;save()}
+ }catch(error){
+  console.error('Supabase session initialization failed:',error);
+  if(SB_USER){S.role=null;S.users.seeker=null;save()}
+  toast('تعذر تحميل حساب الباحث. تأكد من تنفيذ ملف إعداد Supabase ثم حدّث الصفحة.');
+ }
+ SB.auth.onAuthStateChange(function(event,session){
+  SB_USER=session?session.user:null;
+  if(event==='SIGNED_OUT'&&S.role==='seeker'){S.role=null;S.users.seeker=null;save();route()}
+ });
+ route();
+}
 
 var F={q:'',gov:'',type:'',kind:''};
-var A={role:'seeker',step:1,phone:'',ptype:'mobile'};
+var A={role:'seeker',step:1,phone:'',email:'',ptype:'mobile'};
 
 function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toasts').appendChild(t);setTimeout(function(){t.style.transition='opacity .3s';t.style.opacity='0';setTimeout(function(){t.remove()},320)},3200)}
 function go(h){if(location.hash==='#'+h)route();else location.hash=h}
@@ -368,7 +481,7 @@ function viewHome(){
   '</div></div></section>'+
   '<section class="sec wrap"><h2>أحدث الفرص</h2><p class="sub">وظائف نشرتها مؤسسات حكومية وخاصة، مرتبة من الأحدث.</p><div class="grid">'+jobs.slice().reverse().slice(0,6).map(jobCard).join('')+'</div><p style="margin-top:20px;text-align:center"><a class="btn ghost" href="#jobs">عرض كل الوظائف</a></p></section>'+
   '<section class="sec wrap"><h2>كيف تعمل إسهام</h2><p class="sub">ثلاث خطوات للباحث عن عمل.</p><div class="steps">'+
-  '<div class="card"><h3>سجّل برقم هاتفك</h3><p>أدخل رقم جوالك العُماني واستلم رمز التحقق، ثم أكمل ملفك الشخصي.</p></div>'+
+  '<div class="card"><h3>سجّل ببريدك الإلكتروني</h3><p>أدخل بريدك الإلكتروني واستلم رمز تحقق، ثم أكمل ملفك وأرفق سيرتك وشهاداتك.</p></div>'+
   '<div class="card"><h3>أرفق سيرتك وانشرها</h3><p>ارفع ملف السيرة الذاتية، وفعّل "النشر للجميع" ليراك أصحاب العمل. يمكنك إخفاء رقمك وإيقاف النشر متى شئت.</p></div>'+
   '<div class="card"><h3>تقدّم أو انتظر العروض</h3><p>قدّم بضغطة واحدة، أو أرسل سيرتك مباشرة إلى أي شركة، وتابع حالة طلباتك.</p></div></div></section>'+
   '<section class="sec wrap"><div class="band"><div><h2>هل تمثّل مؤسسة؟</h2><ul><li>سجّل برقم رئيس الشركة أو الرقم الأرضي للمؤسسة</li><li>انشر فرصك للجميع وتلقَّ السير الذاتية في لوحة واحدة</li><li>تصفح الباحثين المنشورين وأرسل لهم عروض العمل</li></ul></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="goauth" data-v="employer">تسجيل مؤسسة</button><button class="btn ghost" type="button" data-act="goauth" data-v="seeker">أنا باحث عن عمل</button></div></div></section>';
@@ -393,19 +506,23 @@ function afterJobs(first){
 function viewAuth(){
  var role=A.role,body='';
  var tabs='<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="'+(role==='seeker')+'" data-act="tab" data-v="seeker">باحث عن عمل</button><button type="button" role="tab" aria-selected="'+(role==='employer')+'" data-act="tab" data-v="employer">مؤسسة</button></div>';
- if(A.step===1){
+ if(role==='seeker'&&A.step===1){
+  body='<form class="form" data-form="seeker-email"><div><h2 style="font-size:22px;margin-bottom:4px">دخول الباحث عن عمل</h2><p class="hint">أدخل بريدك الإلكتروني وسنرسل رمز تحقق.</p></div><label class="f" for="email">البريد الإلكتروني<input class="inp" id="email" name="email" type="email" autocomplete="email" required value="'+esc(A.email)+'"></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">إرسال رمز التحقق</button></form>';
+ }else if(role==='seeker'&&A.step===2){
+  body='<form class="form" data-form="seeker-code"><div><h2 style="font-size:22px;margin-bottom:4px">تحقق من بريدك</h2><p class="hint">أدخل الرمز الذي أرسلناه إلى <b dir="ltr">'+esc(A.email)+'</b>.</p></div><label class="f" for="email-code">رمز التحقق<input class="inp" id="email-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required dir="ltr" style="letter-spacing:8px;text-align:center;font-size:22px"></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">تحقق</button><button class="btn soft" type="button" data-act="back">تغيير البريد</button></form>';
+ }else if(role==='seeker'&&A.step===3){
+  body='<form class="form" data-form="seeker-profile"><h2 style="font-size:22px">إنشاء ملف الباحث</h2><label class="f" for="nm">الاسم الكامل<input class="inp" id="nm" name="nm" required></label><label class="f" for="profile-email">البريد للتواصل<input class="inp" id="profile-email" name="email" type="email" required value="'+esc(A.email)+'"></label><div class="two"><label class="f" for="gv">المحافظة<select class="inp" id="gv" name="gv">'+opts(GOVS,'مسقط')+'</select></label><label class="f" for="ex">سنوات الخبرة<select class="inp" id="ex" name="ex">'+opts(['بدون خبرة','أقل من سنتين','2-5 سنوات','أكثر من 5 سنوات'],'')+'</select></label></div><label class="f" for="sp">التخصص<input class="inp" id="sp" name="sp" placeholder="مثال: محاسبة" required></label><label class="f" for="sk">المهارات<input class="inp" id="sk" name="sk" placeholder="افصل بينها بفاصلة"></label><label class="f" for="bio">نبذة عنك<textarea class="inp" id="bio" name="bio" maxlength="1200" placeholder="اكتب نبذة مهنية قصيرة"></textarea></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">إنشاء الحساب</button></form>';
+ }else if(A.step===1){
   body='<form class="form" data-form="phone"><div><h2 style="font-size:22px;margin-bottom:4px">'+(role==='seeker'?'ادخل برقم جوالك':'ادخل برقم المؤسسة')+'</h2><p class="hint">'+(role==='seeker'?'سنرسل لك رمز تحقق من 4 أرقام.':'استخدم رقم رئيس الشركة أو الرقم الأرضي للمؤسسة.')+'</p></div>'+
    (role==='employer'?'<div class="radios"><label><input type="radio" name="ptype" value="mobile"'+(A.ptype==='mobile'?' checked':'')+'> رقم رئيس الشركة</label><label><input type="radio" name="ptype" value="land"'+(A.ptype==='land'?' checked':'')+'> الرقم الأرضي</label></div>':'')+
    '<label class="f" for="ph">رقم الهاتف<div class="phone"><span>+968</span><input id="ph" name="ph" inputmode="numeric" maxlength="8" autocomplete="tel-national" placeholder="9XXXXXXX" value="'+esc(A.phone)+'"></div></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">إرسال الرمز</button></form>';
  }else if(A.step===2){
   var voice=role==='employer'&&A.ptype==='land';
   body='<form class="form" data-form="otp"><div><h2 style="font-size:22px;margin-bottom:4px">أدخل رمز التحقق</h2><p class="hint">'+(voice?'سيتصل بك النظام صوتياً على الرقم الأرضي ويقرأ الرمز.':'أرسلنا الرمز إلى')+' <b dir="ltr">+968 '+esc(A.phone)+'</b></p></div><label class="f" for="code">الرمز<input class="inp" id="code" name="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="أدخل رمز التحقق" style="letter-spacing:12px;text-align:center;font-size:24px" dir="ltr"></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">تحقق</button><button class="btn soft" type="button" data-act="back">تغيير الرقم</button></form>';
- }else if(role==='seeker'){
-  body='<form class="form" data-form="seeker"><h2 style="font-size:22px">أكمل ملفك الشخصي</h2><label class="f" for="nm">الاسم الكامل<input class="inp" id="nm" name="nm" required></label><div class="two"><label class="f" for="gv">المحافظة<select class="inp" id="gv" name="gv">'+opts(GOVS,'مسقط')+'</select></label><label class="f" for="ex">سنوات الخبرة<select class="inp" id="ex" name="ex">'+opts(['بدون خبرة','أقل من سنتين','2-5 سنوات','أكثر من 5 سنوات'],'')+'</select></label></div><label class="f" for="sp">التخصص<input class="inp" id="sp" name="sp" placeholder="مثال: محاسبة" required></label><label class="f" for="sk">المهارات<input class="inp" id="sk" name="sk" placeholder="افصل بينها بفاصلة"></label><button class="btn" type="submit">إنشاء الحساب</button></form>';
  }else{
   body='<form class="form" data-form="employer"><h2 style="font-size:22px">بيانات المؤسسة</h2><label class="f" for="on">اسم المؤسسة<input class="inp" id="on" name="on" required></label><div class="two"><label class="f" for="ot">النوع<select class="inp" id="ot" name="ot"><option value="private">خاصة</option><option value="gov">حكومية</option></select></label><label class="f" for="os">القطاع<select class="inp" id="os" name="os">'+opts(SECTORS,'')+'</select></label></div><div class="two"><label class="f" for="og">المحافظة<select class="inp" id="og" name="og">'+opts(GOVS,'مسقط')+'</select></label><label class="f" for="cr">رقم السجل التجاري<input class="inp" id="cr" name="cr" inputmode="numeric" placeholder="اختياري للجهات الحكومية"></label></div><button class="btn" type="submit">إرسال للمراجعة</button></form>';
  }
- return '<section class="wrap page"><div class="auth card">'+(A.step<3?tabs:'')+body+'</div></section>';
+ return '<section class="wrap page"><div class="auth card">'+(role==='employer'||A.step<3?tabs:'')+body+'</div></section>';
 }
 
 function stat(s){return '<span class="pill '+(s==='accepted'?'ok':s==='rejected'?'bad':s==='short'?'gov':'')+'">'+STATUS[s]+'</span>'}
@@ -427,11 +544,15 @@ function viewSeeker(){
  var dir=S.direct.filter(function(d){return d.mine});
  var saved=S.jobs.filter(function(j){return S.saved.indexOf(j.id)>-1});
  var recommendations=cvRecommendations(u.cv,null,4);
- var cv=u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>اسحب سيرتك هنا أو اضغط للاختيار</b></div><div class="hint">PDF أو Word بصيغة DOCX حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
- return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.name.charAt(0))+'</div><div><h1 style="font-size:26px">مرحباً '+esc(u.name)+'</h1><p style="color:var(--muted)">'+esc(u.spec)+' · '+esc(u.gov)+' · <span dir="ltr">+968 '+esc(u.phone)+'</span></p></div></div>'+
+ var cv=(u.cv?'<div class="file">'+IC.check.replace('<svg','<svg width="22" height="22"')+'<span>'+esc(u.cv.name)+' ('+u.cv.size+')</span><button class="btn danger small" type="button" data-act="rmcv">حذف</button></div>':'')+'<div class="drop" id="drop" tabindex="0" role="button" data-act="pick">'+IC.up+'<div><b>'+(u.cv?'اختر سيرة بديلة':'اسحب سيرتك هنا أو اضغط للاختيار')+'</b></div><div class="hint">PDF أو Word بصيغة DOCX حتى 5 ميجابايت</div></div><input type="file" id="cvf" accept=".pdf,.docx" hidden><div class="bar" id="bar" hidden><i></i></div>';
+ var documents=u.documents||[];
+ var documentList=documents.length?documents.map(function(doc){return '<div class="row"><div><b>'+esc(doc.file_name)+'</b><small>'+(doc.category==='certificate'?'شهادة':'مستند')+' · '+Math.ceil(doc.file_size/1024)+' KB</small></div><button class="btn danger small" type="button" data-act="rm-doc" data-id="'+esc(doc.id)+'">حذف</button></div>'}).join(''):'<div class="empty">لم تُضف شهادات أو مستندات بعد.</div>';
+ return '<section class="wrap page"><div class="dash-head"><div class="avatar">'+esc(u.name.charAt(0))+'</div><div><h1 style="font-size:26px">مرحباً '+esc(u.name)+'</h1><p style="color:var(--muted)">'+esc(u.spec)+' · '+esc(u.gov)+' · <span dir="ltr">'+esc(u.email)+'</span></p></div></div>'+
   '<div class="dash-grid">'+
-  '<div class="card"><h3>'+IC.up+'السيرة الذاتية</h3>'+cv+'<p class="cv-note">نحلل محتوى الملف داخل متصفحك لاقتراح وظائف مناسبة؛ لا يُرسل الملف إلى خادم من هذه الصفحة.</p></div>'+
-  '<div class="card"><h3>'+IC.user+'النشر للجميع</h3>'+sw('pub',!!u.published,'انشر ملفي وسيرتي','يظهر ملفك لكل المؤسسات المسجلة')+sw('hide',!!u.hide,'إخفاء رقم هاتفي','تتواصل المؤسسات معك عبر المنصة فقط')+(u.published&&!u.cv?'<p class="hint" style="color:var(--warn)">ارفع سيرتك ليكتمل ملفك المنشور.</p>':'')+'</div>'+
+  '<div class="card"><h3>'+IC.up+'السيرة الذاتية</h3>'+cv+'<p class="cv-note">تُحلل السيرة داخل المتصفح لاقتراح وظائف، ثم تُحفظ في حسابك على Supabase لتظهر للزوار عند تفعيل النشر.</p></div>'+
+  '<div class="card"><h3>'+IC.user+'الشهادات والمستندات</h3><label class="f" for="doc-category">نوع المرفق<select class="inp" id="doc-category"><option value="certificate">شهادة</option><option value="document">مستند آخر</option></select></label><label class="f" for="docf">إرفاق ملفات<input class="inp" id="docf" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" multiple></label><p class="cv-note">حتى 10 ميجابايت لكل ملف. تظهر الملفات للزوار فقط عند نشر ملفك.</p>'+documentList+'</div>'+
+  '<div class="card wide"><h3>'+IC.user+'معلومات الملف الشخصي</h3><form class="form" data-form="profile"><div class="two"><label class="f" for="profile-name">الاسم الكامل<input class="inp" id="profile-name" name="nm" required value="'+esc(u.name)+'"></label><label class="f" for="profile-email">البريد الإلكتروني<input class="inp" id="profile-email" name="email" type="email" required value="'+esc(u.email)+'"></label></div><div class="two"><label class="f" for="profile-spec">التخصص<input class="inp" id="profile-spec" name="sp" required value="'+esc(u.spec)+'"></label><label class="f" for="profile-gov">المحافظة<select class="inp" id="profile-gov" name="gv">'+opts(GOVS,u.gov)+'</select></label></div><label class="f" for="profile-exp">سنوات الخبرة<select class="inp" id="profile-exp" name="ex">'+opts(['بدون خبرة','أقل من سنتين','2-5 سنوات','أكثر من 5 سنوات'],u.exp||'')+'</select></label><label class="f" for="profile-skills">المهارات<input class="inp" id="profile-skills" name="sk" value="'+esc(u.skills)+'" placeholder="افصل بينها بفاصلة"></label><label class="f" for="profile-bio">نبذة مهنية<textarea class="inp" id="profile-bio" name="bio" maxlength="1200" placeholder="اكتب نبذة مختصرة عن خبراتك وأهدافك">'+esc(u.bio||'')+'</textarea></label><div class="err" id="err" role="alert"></div><button class="btn" type="submit">حفظ المعلومات</button></form></div>'+
+  '<div class="card"><h3>'+IC.user+'خصوصية الملف</h3>'+sw('pub',!!u.published,'إظهار ملفي للزوار','يشمل البريد والنبذة والسيرة والشهادات')+(u.published?'<a class="btn small soft" href="#profile/'+encodeURIComponent(u.userId)+'">معاينة ملفي العام</a>':'<p class="cv-note">لن تظهر معلوماتك أو مرفقاتك قبل تفعيل النشر.</p>')+'</div>'+
   '<div class="card wide recommendations"><h3>'+IC.bag+'وظائف مقترحة من سيرتك الذاتية</h3><p class="sub">'+(u.cv?'اقتراحات أولية حسب الكلمات والمهارات في السيرة؛ راجع متطلبات كل وظيفة قبل التقديم.':'ارفع سيرتك الذاتية لتحصل على اقتراحات أقرب إلى خبراتك.')+'</p>'+(recommendations.length?'<div class="grid">'+recommendations.map(function(r,i){return jobCard(r.job,i,r)}).join('')+'</div>':(u.cv?'<div class="empty">لم نجد تطابقاً مباشراً في الوظائف المنشورة. جرّب تحديث سيرتك أو <a href="#jobs">تصفح جميع الوظائف</a>.</div>':'<div class="empty">ستظهر اقتراحات الوظائف هنا بعد تحليل السيرة الذاتية.</div>'))+'</div>'+
   '<div class="card wide"><h3>'+IC.bag+'طلباتي ('+mine.length+')</h3>'+(mine.length?mine.slice().reverse().map(function(a){var j=S.jobs.filter(function(x){return x.id===a.jobId})[0];return j?'<div class="row"><div><b>'+esc(j.title)+'</b><small>'+esc(j.org)+' · '+esc(j.gov)+'</small>'+flowBar(a.status)+'</div>'+stat(a.status)+'</div>':''}).join(''):'<div class="empty">لم تقدّم على أي وظيفة بعد. <a href="#jobs">تصفح الوظائف</a></div>')+'</div>'+
   '<div class="card"><h3>'+IC.mail+'عروض واردة ('+offers.length+')</h3>'+(offers.length?offers.map(function(o){return '<div class="row"><div><b>'+esc(o.org)+'</b><small>'+esc(o.text)+'</small></div><span class="pill ok">جديد</span></div>'}).join(''):'<div class="empty">فعّل النشر للجميع لتصلك عروض المؤسسات.</div>')+'</div>'+
@@ -459,7 +580,8 @@ function viewEmployer(){
 
 function talentList(){
  var u=S.users.seeker,list=S.talents.slice();
- if(u&&u.published)list.unshift({id:'me',name:u.name,gov:u.gov,spec:u.spec,exp:u.exp,skills:u.skills,phone:u.phone,hide:u.hide,you:true});
+ PUBLIC_TALENTS.forEach(function(t){if(!list.some(function(existing){return existing.userId===t.userId}))list.unshift(t)});
+ if(u&&u.published&&!list.some(function(t){return t.userId===u.userId}))list.unshift({id:'me',userId:u.userId,name:u.name,gov:u.gov,spec:u.spec,exp:u.exp,skills:u.skills,phone:u.phone,hide:u.hide,you:true});
  return list;
 }
 function viewTalents(){
@@ -472,8 +594,45 @@ function viewTalents(){
 }
 function paintTalents(){
  var el=$('#tlist');if(!el)return;var q=($('#tq').value||'').trim(),g=$('#tg').value;
- var r=talentList().filter(function(t){return (!q||(t.spec+' '+t.skills+' '+t.name).indexOf(q)>-1)&&(!g||t.gov===g)});
- el.innerHTML=r.length?r.map(function(t,i){return '<article class="card job" style="animation-delay:'+Math.min(i,8)*.05+'s"><div class="job-top"><div class="mark" style="background:hsl('+hue(t.name)+' 42% 36%)">'+esc(t.name.charAt(0))+'</div><div><h3>'+esc(t.name)+(t.you?' <span class="pill ok">أنت</span>':'')+'</h3><div class="org">'+esc(t.spec)+'</div></div></div><div class="meta"><span>'+IC.pin+esc(t.gov)+'</span><span>'+IC.clock+esc(t.exp)+'</span></div><div class="chips">'+String(t.skills||'').split(/[,،]/).filter(Boolean).map(function(s){return '<span class="pill">'+esc(s.trim())+'</span>'}).join('')+'</div><div class="job-bot"><span>'+(t.hide?'الرقم مخفي':'<span dir="ltr">+968 '+esc(t.phone)+'</span>')+'</span><button class="btn small" type="button" data-act="offer" data-id="'+t.id+'">إرسال عرض عمل</button></div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1">لا يوجد باحثون مطابقون.</div>';
+ var r=talentList().filter(function(t){return (!q||(t.spec+' '+t.skills+' '+t.name+' '+(t.bio||'')).indexOf(q)>-1)&&(!g||t.gov===g)});
+ el.innerHTML=r.length?r.map(function(t,i){return '<article class="card job" style="animation-delay:'+Math.min(i,8)*.05+'s"><div class="job-top"><div class="mark" style="background:hsl('+hue(t.name)+' 42% 36%)">'+esc(t.name.charAt(0))+'</div><div><h3>'+esc(t.name)+(t.you?' <span class="pill ok">أنت</span>':'')+'</h3><div class="org">'+esc(t.spec)+'</div></div></div><div class="meta"><span>'+IC.pin+esc(t.gov)+'</span><span>'+IC.clock+esc(t.exp)+'</span></div><div class="chips">'+String(t.skills||'').split(/[,،]/).filter(Boolean).map(function(s){return '<span class="pill">'+esc(s.trim())+'</span>'}).join('')+'</div><div class="job-bot"><span>'+(t.hide?'البريد والملفات في الملف العام':'<span dir="ltr">+968 '+esc(t.phone)+'</span>')+'</span><span class="acts">'+(t.userId?'<a class="btn small soft" href="#profile/'+encodeURIComponent(t.userId)+'">الملف الكامل</a>':'')+'<button class="btn small" type="button" data-act="offer" data-id="'+t.id+'">إرسال عرض عمل</button></span></div></article>'}).join(''):'<div class="empty" style="grid-column:1/-1">لا يوجد باحثون مطابقون.</div>';
+}
+function publicProfileLoading(){return '<section class="wrap page"><div class="card"><p>جارٍ تحميل الملف العام...</p></div></section>'}
+function publicProfileError(message){return '<section class="wrap page"><div class="card"><h1>تعذر عرض الملف</h1><p class="hint" style="margin-top:8px">'+esc(message)+'</p><a class="btn small soft" href="#talents">العودة للباحثين</a></div></section>'}
+function publicProfileView(profile,docs){
+ var files=docs.length?docs.map(function(doc){return '<div class="row"><div><b>'+esc(doc.file_name)+'</b><small>'+(doc.category==='cv'?'السيرة الذاتية':doc.category==='certificate'?'شهادة':'مستند')+' · '+Math.ceil(doc.file_size/1024)+' KB</small></div><a class="btn small soft" href="'+esc(doc.url)+'" target="_blank" rel="noopener">عرض الملف</a></div>'}).join(''):'<div class="empty">لم يرفق الباحث مستندات عامة.</div>';
+ return '<section class="wrap page"><div class="card"><a href="#talents" class="btn small soft">العودة للباحثين</a><div class="dash-head" style="margin-top:18px"><div class="avatar">'+esc(profile.full_name.charAt(0))+'</div><div><h1 style="font-size:26px">'+esc(profile.full_name)+'</h1><p style="color:var(--muted)">'+esc(profile.specialization)+' · '+esc(profile.governorate)+' · '+esc(profile.experience)+'</p></div></div><p style="margin-top:18px"><b>البريد الإلكتروني:</b> <a dir="ltr" href="mailto:'+esc(profile.email)+'">'+esc(profile.email)+'</a></p><h2 style="font-size:20px;margin-top:18px">نبذة مهنية</h2><p style="white-space:pre-wrap;margin-top:6px;color:var(--muted)">'+esc(profile.bio||'لم يضف الباحث نبذة بعد.')+'</p><h2 style="font-size:20px;margin-top:18px">المهارات</h2><div class="chips">'+String(profile.skills||'').split(/[,،]/).filter(Boolean).map(function(skill){return '<span class="pill">'+esc(skill.trim())+'</span>'}).join('')+'</div><h2 style="font-size:20px;margin-top:18px">السيرة والشهادات</h2>'+files+'</div></section>';
+}
+async function loadPublicProfile(userId){
+ var request=++PUBLIC_PROFILE_REQUEST;
+ try{
+  if(!SB)throw new Error('تعذر الاتصال بخدمة الملفات.');
+  var profile=await SB.from('seeker_profiles').select('user_id,full_name,email,governorate,experience,specialization,skills,bio,is_public').eq('user_id',userId).maybeSingle();
+  if(profile.error)throw profile.error;
+  if(!profile.data||!profile.data.is_public)throw new Error('الملف غير موجود أو أن صاحبه أوقف نشره.');
+  var result=await SB.from('seeker_documents').select('id,category,storage_path,file_name,file_size').eq('user_id',userId).order('created_at',{ascending:false});
+  if(result.error)throw result.error;
+  var docs=await Promise.all((result.data||[]).map(async function(doc){
+   var signed=await SB.storage.from('seeker-files').createSignedUrl(doc.storage_path,3600);
+   if(signed.error)throw signed.error;
+   doc.url=signed.data.signedUrl;return doc;
+  }));
+  if(request===PUBLIC_PROFILE_REQUEST)$('#app').innerHTML=publicProfileView(profile.data,docs);
+ }catch(error){
+  console.error('Public profile load failed:',error);
+  if(request===PUBLIC_PROFILE_REQUEST)$('#app').innerHTML=publicProfileError(error.message||'تعذر تحميل بيانات الملف.');
+ }
+}
+async function loadPublicTalents(){
+ if(!SB||!$('#tlist'))return;
+ var request=++PUBLIC_TALENT_REQUEST;
+ try{
+  var result=await SB.from('seeker_profiles').select('user_id,full_name,governorate,experience,specialization,skills,bio').eq('is_public',true).order('updated_at',{ascending:false});
+  if(result.error)throw result.error;
+  if(request!==PUBLIC_TALENT_REQUEST)return;
+  PUBLIC_TALENTS=(result.data||[]).map(function(profile){return {id:profile.user_id,userId:profile.user_id,name:profile.full_name,gov:profile.governorate,exp:profile.experience,spec:profile.specialization,skills:profile.skills,bio:profile.bio,hide:true,remote:true}});
+  paintTalents();
+ }catch(error){console.error('Published seeker list load failed:',error);toast('تعذر تحميل الباحثين المنشورين. تحقق من إعداد قاعدة البيانات.')}
 }
 
 /* ---------- modals ---------- */
@@ -613,10 +772,26 @@ async function uploadCv(file){
  try{
   var text=await extractCvText(file);
   if(!text||text.replace(/\s/g,'').length<20)throw new Error('لم نعثر على نص قابل للقراءة. استخدم PDF نصياً غير ممسوح ضوئياً أو ملف DOCX.');
-  var kb=file.size/1024;
-  user.cv={name:file.name,size:kb>1024?(kb/1024).toFixed(1)+' MB':Math.round(kb)+' KB',recommendations:recommendJobs(text)};
-  save();if(fill)fill.style.width='100%';
-  toast(user.cv.recommendations.length?'تم تحليل السيرة وتجهيز الوظائف المقترحة':'تم تحليل السيرة، لكن لم نجد وظائف مطابقة حالياً');
+  var oldCv=user.cv,recommendations=recommendJobs(text),uploaded=await uploadProfileDocument(file,'cv');
+  var profileUpdate=await SB.from('seeker_profiles').update({recommendations:recommendations,updated_at:new Date().toISOString()}).eq('user_id',SB_USER.id);
+  if(profileUpdate.error){
+   var rollbackRow=await SB.from('seeker_documents').delete().eq('id',uploaded.id).eq('user_id',SB_USER.id);
+   if(rollbackRow.error)console.error('Could not remove the failed CV record:',rollbackRow.error);
+   var rollbackFile=await SB.storage.from('seeker-files').remove([uploaded.storage_path]);
+   if(rollbackFile.error)console.error('Could not remove the failed CV upload:',rollbackFile.error);
+   throw profileUpdate.error;
+  }
+  var cleanupWarning='';
+  if(oldCv&&oldCv.id){
+   var removedRow=await SB.from('seeker_documents').delete().eq('id',oldCv.id).eq('user_id',SB_USER.id);
+   if(removedRow.error){console.error('Could not remove the previous CV record:',removedRow.error);cleanupWarning='تم رفع السيرة الجديدة لكن تعذر حذف النسخة السابقة.'}
+   else{
+    var removed=await SB.storage.from('seeker-files').remove([oldCv.storagePath]);
+    if(removed.error){console.error('Could not remove the previous CV file:',removed.error);cleanupWarning='تم رفع السيرة الجديدة لكن تعذر حذف ملف النسخة السابقة.'}
+   }
+  }
+  await loadSeekerAccount();save();if(fill)fill.style.width='100%';
+  toast(cleanupWarning||(S.users.seeker.cv.recommendations.length?'تم تحليل السيرة وتجهيز الوظائف المقترحة':'تم تحليل السيرة، لكن لم نجد وظائف مطابقة حالياً'));
   route();
  }catch(error){
   console.error('CV analysis failed:',error);
@@ -625,7 +800,7 @@ async function uploadCv(file){
  }
 }
 
-document.addEventListener('click',function(e){
+document.addEventListener('click',async function(e){
  var el=e.target.closest('[data-act]');if(!el)return;
  var act=el.dataset.act,id=el.dataset.id?(isNaN(+el.dataset.id)?el.dataset.id:+el.dataset.id):null,u=U();
  if(act==='bg'){if(e.target===el)closeModal();return}
@@ -645,16 +820,27 @@ document.addEventListener('click',function(e){
   case 'theme':
    var d=document.documentElement,dark=d.getAttribute('data-theme')==='dark'||(!d.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
    d.setAttribute('data-theme',dark?'light':'dark');break;
-  case 'logout':S.role=null;save();toast('تم تسجيل الخروج');go('home');break;
-  case 'reset':try{localStorage.removeItem(KEY)}catch(x){}S=seed();F={q:'',gov:'',type:'',kind:''};A={role:'seeker',step:1,phone:'',ptype:'mobile'};closeModal();toast('أُعيد ضبط التجربة');go('home');break;
-  case 'goauth':A={role:el.dataset.v,step:1,phone:'',ptype:'mobile'};S.role=null;save();go('auth');break;
+  case 'logout':
+   if(SB_USER&&SB){var signedOut=await SB.auth.signOut();if(signedOut.error){console.error('Sign-out failed:',signedOut.error);toast('تعذر تسجيل الخروج. حاول مجدداً.');break}}
+   S.role=null;S.users.seeker=null;SB_USER=null;SB_PROFILE=null;save();toast('تم تسجيل الخروج');go('home');break;
+  case 'reset':try{localStorage.removeItem(KEY)}catch(x){}S=seed();F={q:'',gov:'',type:'',kind:''};A={role:'seeker',step:1,phone:'',email:'',ptype:'mobile'};closeModal();toast('أُعيد ضبط التجربة');go('home');break;
+  case 'goauth':A={role:el.dataset.v,step:1,phone:'',email:'',ptype:'mobile'};S.role=null;save();go('auth');break;
   case 'tab':A.role=el.dataset.v;A.step=1;A.phone='';route();break;
   case 'back':A.step=1;route();break;
   case 'kind':F.kind=el.dataset.v;paintSeg();paintJobs();break;
   case 'pick':var f=$('#cvf');if(f)f.click();break;
-  case 'rmcv':u.cv=null;save();route();break;
-  case 'pub':u.published=!u.published;save();toast(u.published?'ملفك الآن منشور للمؤسسات':'تم إيقاف النشر');route();break;
-  case 'hide':u.hide=!u.hide;save();route();break;
+  case 'rmcv':
+   if(u.cv&&confirm('هل تريد حذف السيرة الذاتية من حسابك؟')){try{await removeProfileDocument(u.cv)}catch(error){console.error('CV deletion failed:',error);toast(error.message||'تعذر حذف السيرة الذاتية.')}}
+   break;
+  case 'rm-doc':
+   var documentToRemove=(u.documents||[]).filter(function(doc){return doc.id===id})[0];
+   if(documentToRemove&&confirm('هل تريد حذف هذا المستند؟')){try{await removeProfileDocument(documentToRemove)}catch(error){console.error('Document deletion failed:',error);toast(error.message||'تعذر حذف المستند.')}}
+   break;
+  case 'pub':
+   var publish=!u.published;
+   if(publish&&!confirm('سيتمكن الزوار من رؤية بريدك الإلكتروني ونبذتك وسيرتك وشهاداتك. هل توافق على نشرها؟'))break;
+   try{await setProfilePublic(publish)}catch(error){console.error('Profile visibility update failed:',error);toast(error.message||'تعذر تحديث خصوصية الملف.')}
+   break;
   case 'approve':u.approved=true;save();toast('وافق المشرف على حساب مؤسستك');route();break;
   case 'jobpub':var jb=S.jobs.filter(function(x){return x.id===id})[0];jb.published=!jb.published;save();toast(jb.published?'نُشرت الوظيفة للجميع':'أُوقف نشر الوظيفة');route();break;
   case 'setst':var ap=S.apps.filter(function(x){return x.id===id})[0];ap.status=el.dataset.v;save();toast('تم تحديث الحالة: '+STATUS[ap.status]);route();break;
@@ -670,12 +856,13 @@ document.addEventListener('input',function(e){
  if(e.target.id==='tq')paintTalents();
  if(e.target.name==='ptype')A.ptype=e.target.value;
 });
-document.addEventListener('change',function(e){
+document.addEventListener('change',async function(e){
  var t=e.target;
  if(t.id==='fg'){F.gov=t.value;paintJobs()}
  if(t.id==='ft'){F.type=t.value;paintJobs()}
  if(t.id==='tg')paintTalents();
- if(t.id==='cvf'){uploadCv(t.files[0]);t.value=''}
+ if(t.id==='cvf'){await uploadCv(t.files[0]);t.value=''}
+ if(t.id==='docf'){var files=Array.prototype.slice.call(t.files||[]),category=$('#doc-category').value;t.value='';if(files.length)await uploadProfileDocuments(files,category)}
 });
 document.addEventListener('dragover',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',function(e){var d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
@@ -690,10 +877,28 @@ function checkPhone(raw){
  if(A.role==='employer'&&A.ptype==='land'&&!land)return 'الرقم الأرضي يبدأ بـ 2';
  return '';
 }
-document.addEventListener('submit',function(e){
+document.addEventListener('submit',async function(e){
  var f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();
  var n=f.dataset.form,d=new FormData(f),g=function(k){return String(d.get(k)||'').trim()};
  if(n==='hero'){F.q=$('#hq').value;F.gov=$('#hg').value;F.type='';F.kind='';go('jobs')}
+ if(n==='seeker-email'){
+  A.email=g('email');
+  try{await requestSeekerCode(A.email)}catch(error){console.error('Could not send sign-in code:',error);$('#err').textContent=error.message||'تعذر إرسال رمز التحقق.'}
+  return;
+ }
+ if(n==='seeker-code'){
+  try{await verifySeekerCode(A.email,g('code'))}catch(error){console.error('Email verification failed:',error);$('#err').textContent=error.message||'تعذر التحقق من الرمز.'}
+  return;
+ }
+ if(n==='seeker-profile'){
+  if(!SB_USER){$('#err').textContent='انتهت جلسة الدخول. أعد تسجيل الدخول.';return}
+  try{await createSeekerProfile(d)}catch(error){console.error('Seeker profile creation failed:',error);$('#err').textContent=error.message||'تعذر إنشاء الملف. تحقق من إعداد قاعدة البيانات.'}
+  return;
+ }
+ if(n==='profile'){
+  try{await updateSeekerProfile(d)}catch(error){console.error('Seeker profile save failed:',error);$('#err').textContent=error.message||'تعذر حفظ المعلومات.'}
+  return;
+ }
  if(n==='phone'){
   if(A.role==='employer')A.ptype=g('ptype')||'mobile';
   var m=checkPhone(g('ph'));if(m){$('#err').textContent=m;return}
@@ -742,23 +947,29 @@ function countUp(){
 }
 var prev='';
 function route(){
- var h=(location.hash||'#home').slice(1),views={home:viewHome,jobs:viewJobs,auth:viewAuth,seeker:viewSeeker,employer:viewEmployer,talents:viewTalents};
+ var parts=(location.hash||'#home').slice(1).split('/'),h=parts[0],views={home:viewHome,jobs:viewJobs,auth:viewAuth,seeker:viewSeeker,employer:viewEmployer,talents:viewTalents};
+ if(h==='profile'){
+  var profileId='';try{profileId=decodeURIComponent(parts[1]||'')}catch(error){profileId=''}
+  $('#app').innerHTML=publicProfileLoading();renderChrome('profile');
+  if(h!==prev)window.scrollTo(0,0);
+  prev=h;loadPublicProfile(profileId);return;
+ }
  if(!views[h])h='home';
  if((h==='seeker'||h==='employer')&&S.role!==h){A.role=h;A.step=1;A.phone='';h='auth'}
  if(h==='auth'&&S.role){h=S.role}
- if(h==='auth'&&prev!=='auth'&&A.step>1){A.step=1}
  $('#app').innerHTML=views[h]();
  renderChrome(h);
  if(h!==prev)window.scrollTo(0,0);
  if(h==='home')countUp();
  if(h==='jobs')afterJobs(prev!=='jobs');
- if(h==='talents')paintTalents();
+ if(h==='talents'){paintTalents();loadPublicTalents()}
  prev=h;
 }
 window.addEventListener('hashchange',route);
 var year=$('#year');
 if(year)year.textContent=new Date().getFullYear();
 route();
+initializeAuth();
 })();
 </script>
 
